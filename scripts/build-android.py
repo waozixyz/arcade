@@ -116,7 +116,9 @@ def main():
     command = ['sh', str(ROOT / 'droid/gradlew'), '-p', str(ROOT / 'droid'), '--no-daemon', '--max-workers=2',
                '-Papp.product=' + args.product, '-Papp.abis=' + args.abis,
                '-Pkryon.dir=' + str(package('kryon')), '-Pziran.dir=' + str(package('ziran')),
-               '-Praylib.dir=' + str(package('raylib') / 'src'),
+               '-Pwebp.dir=' + str(package('libwebp')),
+               '-Pavif.dir=' + str(package('libavif')),
+               '-Paom.dir=' + str(package('libaom')),
                '-Papp.versionName=' + release['version'], '-Papp.versionCode=' + str(release['sequence']),
                '-Pandroid.aapt2FromMavenOverride=' + str(sdk / 'build-tools/36.0.0/aapt2'),
                'bundleRelease' if args.bundle else 'assembleRelease' if args.release else 'assembleDebug']

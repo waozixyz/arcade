@@ -1,8 +1,10 @@
-// Windows: standalone Shovey on Kryon's raylib host. It draws the Frame
+// Windows: standalone Shovey on Kryon's Windows desktop host. It draws the Frame
 // Android draws (src/app.zi), from the collection beside the program, and
 // adds the window, keyboard, scrolling and test driver src/desktop.zi gives
 // Linux.
-#import "kryon/raylib_runtime"
+#import "kryon/desktop_runtime"
+#import "kryon/cairo_typefaces"
+#import "kryon/app_files"
 #import "kryon/session"
 #import "kryon/tree"
 #import "kryon/geometry"
@@ -11,55 +13,48 @@
 #import "kryon/ScrollDevice"
 #import "kryon/test_driver"
 #import "std/c_string"
-#import "std/byte_text_linux"
 #import "std/timer_linux"
 #import "app"
 #import "collection_host"
 #import "platform"
 
-windows_raylib :: #system_library "raylib";
-ApplicationDirectory :: () -> *u8 #foreign windows_raylib "GetApplicationDirectory";
+windows_sdl :: #system_library "SDL2";
+WindowTitle :: (handle: *void, title: *u8) #foreign windows_sdl "SDL_SetWindowTitle";
 
-// raylib's Escape key, which steps back as it does on Linux.
+// Escape, which steps back as it does on Linux.
 WINDOWS_ESCAPE_KEY :: 256
 
 WindowsDraw :: (session: Session) -> bool {
-    BeginRaylibFrame()
-    KeyboardModifiersSend(session, RaylibModifiers())
-    key := RaylibPressedKey()
-    if key == 0 { key = RaylibRepeatedKey() }
+    BeginDesktopFrame()
+    key, modifiers := DesktopInputTake(session)
+    KeyboardModifiersSend(session, modifiers)
     for candidate: cast(s32)0..269 {
         if TestDriverKeyPressed(candidate) { key = candidate; break }
     }
     if key == WINDOWS_ESCAPE_KEY && CollectionBack() { key = 0 }
     if key != 0 { KeyboardSend(session, key) }
-    codepoint := RaylibTypedCodepoint()
-    while codepoint != 0 {
-        unused TypedCodepointSend(session, codepoint)
-        codepoint = RaylibTypedCodepoint()
-    }
-    viewport := RaylibViewport()
+    viewport := DesktopViewport()
     pointer := TestDriverPointer(session, PollPointer())
     TreePointerUpdate(session, pointer)
     TreeSecondaryPointerUpdate(session, PollSecondaryPointer())
-    wheel := TestDriverWheel(RaylibWheelMove())
+    wheel := TestDriverWheel(DesktopWheelMove())
     PointerWheelSend(session, pointer.x, pointer.y, wheel)
     BeginScrollFrame(session, Vector2.{pointer.x, pointer.y}, pointer.pressed,
         pointer.down, pointer.released, wheel, cast(float64)MonotonicMilliseconds() / 1000.0)
     if BeginFrame(session, cast(u64)1, viewport) != FrameStatus.FrameOk {
-        unused EndRaylibFrame()
+        unused EndDesktopFrame()
         return false
     }
     if Frame(session, viewport) != 0 {
         TreeCancel(session)
-        unused EndRaylibFrame()
+        unused EndDesktopFrame()
         return false
     }
     if EndFrame(session) != FrameStatus.FrameOk {
-        unused EndRaylibFrame()
+        unused EndDesktopFrame()
         return false
     }
-    ok := EndRaylibFrame()
+    ok := EndDesktopFrame()
     TestDriverFrame(session)
     return ok
 }
@@ -67,25 +62,29 @@ WindowsDraw :: (session: Session) -> bool {
 #program_export
 main :: () -> s32 {
     // The collection, profile and font ship beside the program.
-    unused EnterDirectory(TextFromCString(ApplicationDirectory()))
-    if !OpenRaylib(480, 820, "Shovey") {
-        CloseRaylib()
+    directory := ExecutableDirectory()
+    defer { AppFileFree(directory) }
+    if directory == "" || !EnterDirectory(directory) { return 1 }
+    if !OpenDesktopSized(480, 820) {
+        CloseDesktop()
         Report("Shovey: could not open the window\n")
         return 1
     }
-    RaylibExitKey(0)
+    title: [16]u8
+    unused CopyCString("Shovey", title[:])
+    WindowTitle(window, *title[0])
     unused LoadTypefaceFile("default", "kryon-font.ttf", null, 0) && SelectTypeface("default")
     session := SessionOpen()
     if !SessionValid(session) {
-        CloseRaylib()
+        CloseDesktop()
         return 1
     }
     ok := true
-    while ok && PollRaylib() {
+    while ok && PollDesktop() {
         ok = WindowsDraw(session)
     }
     if !CollectionClose() { ok = false }
     unused CloseSession(session)
-    CloseRaylib()
+    CloseDesktop()
     return ifx ok then 0 else 1
 }

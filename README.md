@@ -302,3 +302,10 @@ not claim that standalone saved games synchronize with Inbe.
 `tests/entity_ui_test.py` checks the standalone profile route and retained game
 progress. Run it with `--binary build/shovey --inbe-source PATH` only on a private
 Xvfb display after scrubbing the inherited desktop environment.
+
+The Windows Shovey player uses Kryon’s SDL2 and Cairo desktop host. Build it
+with `build-queue -- make shovey-windows-download` (MinGW, CMake, jq,
+ImageMagick and zip). The locked renderer artifact supplies its verified
+import libraries, DLLs, fontconfig data and licenses. The download retains
+`bin`, `etc` and `share`; run `bin/shovey.exe`. Game effects use Ziran’s core
+`std/audio` mixer, WAV decoder and platform sink on each platform.

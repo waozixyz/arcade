@@ -6,25 +6,20 @@
 #import "kryon/tree_input"
 #import "kryon/app_asset"
 #import "kryon/ScrollDevice"
-#import "kryon/raylib_runtime"
+#import "kryon/typeface_source"
 #import "std/timer_linux"
 #import "collection_host"
 #import "entity_host"
 #import "platform"
 
-// Android's Back key as raylib reports it.
+// Android's Back key.
 ARCADE_BACK_KEY :: 4
 
 // 0 until the first frame opens the collection, then 1, or 2 when it failed.
 arcade_state: s32;
 
 ArcadeStart :: () -> bool {
-    // Later animation pictures load asynchronously too. Keep the last
-    // complete frame visible while a new sprite is being decoded.
-    RaylibCompletePictureFrames(true)
-    // Android before 10 cannot name its system font; the APK carries the
-    // same font as the Windows build, so text never falls back to raylib's
-    // bitmap font.
+    // Android before 10 cannot name its system font; ship the UI typeface.
     #if #defined(ANDROID_BUILD) {
         if !SelectTypeface("ui") && LoadTypefaceFile("default", "kryon-font.ttf", null, 0) {
             unused SelectTypeface("default")

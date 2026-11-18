@@ -7,7 +7,13 @@
 
 libc :: #system_library "libc";
 GetEnvironment :: (key: *u8) -> *u8 #foreign libc "getenv";
-ReadLink :: (name: *u8, output: *u8, limit: usize) -> isize #foreign libc "readlink";
+#if #defined(_WIN32) {
+    platform_sdl :: #system_library "SDL2";
+    ApplicationDirectory :: () -> *u8 #foreign platform_sdl "SDL_GetBasePath";
+    FreeDirectory :: (path: *u8) #foreign platform_sdl "SDL_free";
+} else {
+    ReadLink :: (name: *u8, output: *u8, limit: usize) -> isize #foreign libc "readlink";
+}
 ChangeDirectory :: (path: *u8) -> s32 #foreign libc "chdir";
 WriteError :: (fd: s32, bytes: *u8, count: usize) -> isize #foreign libc "write";
 
@@ -25,16 +31,25 @@ Join :: (left: string, right: string) -> string {
 }
 
 ExecutableDirectory :: () -> string {
-    name: [32]u8
-    path: [4096]u8
-    unused CopyCString("/proc/self/exe", name[:])
-    length := ReadLink(*name[0], *path[0], cast(usize)4095)
-    if length <= 0 || length >= 4095 { return "" }
-    at := cast(s64)length - 1
-    while at > 0 && path[at] != cast(u8)47 { at -= 1 }
-    result: Vec(u8)
-    BuilderPrint(*result, "%", TextFromBytes(path[:at]))
-    return BuilderFinish(result)
+    #if #defined(_WIN32) {
+        directory := ApplicationDirectory()
+        if directory == null { return "" }
+        defer { FreeDirectory(directory) }
+        result: Vec(u8)
+        BuilderPrint(*result, "%", TextFromCString(directory))
+        return BuilderFinish(result)
+    } else {
+        name: [32]u8
+        path: [4096]u8
+        unused CopyCString("/proc/self/exe", name[:])
+        length := ReadLink(*name[0], *path[0], cast(usize)4095)
+        if length <= 0 || length >= 4095 { return "" }
+        at := cast(s64)length - 1
+        while at > 0 && path[at] != cast(u8)47 { at -= 1 }
+        result: Vec(u8)
+        BuilderPrint(*result, "%", TextFromBytes(path[:at]))
+        return BuilderFinish(result)
+    }
 }
 
 DataDirectory :: () -> string {

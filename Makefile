@@ -209,6 +209,6 @@ shovey-linux-download: collection build/entity.zx build/shovey
 	python3 scripts/package-shovey.py linux
 
 # Cross-builds with MinGW (x86_64-w64-mingw32-gcc, -windres and CMake).
-shovey-windows-download: collection build/entity.zx
-	python3 scripts/build-windows.py
-	python3 scripts/package-shovey.py windows
+shovey-windows-download: windows-download
+
+include mk/windows.mk
