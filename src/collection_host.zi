@@ -45,6 +45,8 @@ Codec :: #import "apps/node_codec";
 #import, file "game_contract.zi";
 #import "sound"
 #import "entity_host"
+#import "entity/native_host"
+#import "entity/model"
 #import "entity/publications"
 #import "entity/publications_read"
 #import "entity/entity_records"
@@ -484,6 +486,12 @@ CollectionLeaderboardInstalled :: (game: string) -> bool {
     return false
 }
 
+// A profile picture set is unlocked by the same installed membership as its
+// game's leaderboard, so installing Shovey unlocks its portraits.
+CollectionPictureSetInstalled :: (app: string) -> bool {
+    return CollectionLeaderboardInstalled(app)
+}
+
 CollectionSave :: (context: *void, node: *AppNode) -> bool {
     saved := collection_records
     while saved != null {
@@ -565,6 +573,7 @@ CollectionOpen :: (bundle: string, digest: string, harness_digest: string,
     data: string, locale: string, packed: bool) -> bool {
     if collection_ready { return false }
     leaderboard_installed = CollectionLeaderboardInstalled
+    picture_set_owned = CollectionPictureSetInstalled
     collection_directory = data
     collection_resource_root = Join(data, "resources")
     opened := AppFilesOpen(*collection_resources, collection_resource_root)
@@ -676,6 +685,7 @@ CollectionShoveyReceipt :: (metadata: string) -> bool {
 CollectionOpenShoveyBytes :: (bytes: string, metadata: string, data: string) -> bool {
     if collection_ready { return false }
     leaderboard_installed = CollectionLeaderboardInstalled
+    picture_set_owned = CollectionPictureSetInstalled
     id: [128]u8
     digest: [65]u8
     harness: [65]u8
@@ -1011,13 +1021,28 @@ CollectionHudPath :: (icon: string) -> string {
     }
 }
 
+// The shared HUD shows the account's one picture instead of a fixed medallion.
+// A set picture resolves to its extracted path; the medallion stays only while
+// no account picture is available, so the HUD works before library consent.
+CollectionProfileImage :: () -> string {
+    if !entity_ready { return "" }
+    answer := EntityHostPictureAnswer()
+    defer { EntityFree(answer) }
+    if answer.count > 14 && answer[:14] == "assets/entity/" {
+        path := EntityHostPicturePath(answer)
+        if path != "" { return path }
+        EntityFree(path)
+    }
+    return CollectionHudPath("profile.webp")
+}
+
 CollectionToolbar :: (session: Session, viewport: Rectangle) {
     if !entity_ready || !collection_toolbar_visible { return }
     unused WidgetPaletteUse(session, ifx entity_shovey then ShoveyHostPalette() else AppCoversPalette())
     defer { unused WidgetPaletteRestore(session) }
     dew := EntityDewBalanceText(collection_dew_text[:])
     width := 144.0 + 10.0 * cast(float32)dew.count
-    profile_path := CollectionHudPath("profile.webp")
+    profile_path := CollectionProfileImage()
     dew_path := CollectionHudPath("dew.webp")
     if AppGameHud(session, AppGameHudProps.{.key = cast(u64)49200,
             .bounds = Rectangle.{viewport.x + viewport.width - width - 12.0, viewport.y + 12.0, width, 56.0},
