@@ -1,6 +1,6 @@
 // Chess as a node app, run from its real package in the portable VM: two
 // players, Alice and Bob, on one fake node that keeps shared records the
-// way Daochi's shared lists do. The host answers the generic app interface
+// way Mesh's shared lists do. The host answers the generic app interface
 // and the widget calls, taps squares and buttons, and reads what was drawn.
 #import "std/bundle_host"
 #import "std/byte_text_linux"
@@ -288,7 +288,7 @@ SetItems :: (list: s32, items: HostValue) -> bool {
     return true
 }
 
-// Applies a command as Daochi does and answers its status.
+// Applies a command as Mesh does and answers its status.
 Apply :: (account: s32, command: AppSharedCommand, items: HostValue) -> s32 {
     if command.id.count < 7 || command.id[:6] != "chess-" || command.id.count > 36 {
         return APP_SHARED_FAILED

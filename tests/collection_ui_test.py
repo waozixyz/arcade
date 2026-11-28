@@ -58,22 +58,12 @@ def campaign_progress(data):
 
 
 def enter_shovey_play(driver):
-    """The title's primary action starts the selected level."""
+    """Open the game's Levels map and start its first level."""
     driver.wait(key=49224, role='button', timeout=60)
-    driver.press(key=49222, role='button')
-    deadline = time.monotonic() + 30
-    while time.monotonic() < deadline:
-        if driver.find(key=20105, visible=True):
-            driver.press(key=33001, role='button')
-            driver.press(key=20122, role='button')
-            return
-        if driver.find(label='Restart', role='button') or driver.find(label=LEVEL_UPDATES, role='text'):
-            return
-        if driver.find(label='Continue', role='button'):
-            driver.press(label='Continue', role='button')
-            return
-        time.sleep(.05)
-    raise driver._failure('Shovey did not enter its normal map or gameplay')
+    driver.press(key=49224, role='button')
+    driver.wait(key=20105, visible=True)
+    driver.wait(key=20022, role='button')
+    driver.press(key=33001, role='button')
 
 
 def enter_wurm_play(driver):
@@ -315,7 +305,7 @@ def main():
                 driver.wait_gone(label="How do you want to move?", role="text")
             driver.wait(label='Restart', role='button')
             driver.wait(label='Wall', role='image')
-            assert not driver.find(key=49222, role='button'), "The title action enters gameplay"
+            assert not driver.find(key=49222, role='button'), "The title stays closed during gameplay"
             assert len(driver.find(label="Back", role="button", visible=True)) == 1
             home = driver.find(label='Arcade', role='button', visible=True)[0]
             back = driver.find(label='Back', role='button', visible=True)[0]
@@ -325,6 +315,8 @@ def main():
                 driver.key(direction)
                 driver.wait_idle(frames=5)
             driver.press(label="Back", role="button")
+            driver.wait(key=20105, visible=True)
+            driver.press(key=20022, role='button')
             driver.wait(key=49224, role="button")
             driver.key(290)
             driver.wait(key=50400,visible=True)

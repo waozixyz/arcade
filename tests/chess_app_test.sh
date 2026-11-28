@@ -3,7 +3,7 @@ set -eu
 
 # Chess from its real package in the portable VM: a game against the
 # computer that survives a restart, and a game between two friends through
-# a fake node that keeps shared records as Daochi's shared lists do.
+# a fake node that keeps shared records as Mesh's shared lists do.
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 ziran=${1:-"$root/scripts/ziran.sh"}
 toolchain=$("$ziran" pkg path ziran)

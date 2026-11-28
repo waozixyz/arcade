@@ -30,24 +30,24 @@ abis = "arm64-v8a,x86_64"
 [dependencies.kryon]
 # The publisher's verified Gitea origin carries the reviewed releases.
 git = "https://git.waozi.xyz/kryonlabs/kryon.git"
-ref = "f2156efb5b62e55e8514e235d60841088c7049b1"
+ref = "258150772d7d55f07140e4d5676adeebbc258d8c"
 
 [dependencies.apps]
 # The publisher's verified Gitea origin carries the reviewed releases.
 git = "https://git.waozi.xyz/waozi/apps.git"
 # The shared controller's TSX collection UI with its supported host.
-ref = "5c13e3ce058bfbac15d7cd87883444ca0b55ff3b"
+ref = "26f807b3405e981aa0cbdc654c55db6dfdf8b83d"
 
 # Shovey's editions and editor are available as separate downloads.
 [dependencies.shovey]
 # The publisher's verified Gitea origin carries the reviewed milestone.
 git = "https://git.waozi.xyz/waozi/shovey.git"
-ref = "340c5733540e82e6bff6656ee6e3a71c99689650"
+ref = "67fabf417e0e4cd9199d57c5de77b732244cbabb"
 
 [dependencies.entity]
 # The publisher's verified Gitea origin carries the reviewed releases.
 git = "https://git.waozi.xyz/waozi/entity.git"
-ref = "17aba7043360465dff0a7f8b5964f561e5c563fe"
+ref = "72f59a88c630265fde1a59fe5534081bac949a2d"
 
 [dependencies.mingcute]
 git = "https://github.com/kryonlabs/mingcute.git"
@@ -55,16 +55,16 @@ ref = "master"
 
 [dependencies.wurm]
 git = "https://git.waozi.xyz/waozi/wurm.git"
-ref = "9c28b24e6271d277a02108e0c275b507f9532572"
+ref = "155cb8aa6683f0bff3b059eccaef9df8c597125a"
 
 [dependencies.game2d]
 # The publisher's verified Gitea origin carries the reviewed releases.
 git = "https://git.waozi.xyz/kryonlabs/game2d.git"
-ref = "d096c45a7e15a2b2ba51e920a50de2157e12f0e9"
+ref = "f1da0b5e1be35775b72226b106139c57fa2b00a5"
 
 [dependencies.choano]
 git = "https://git.waozi.xyz/waozi/choano.git"
-ref = "28dc47299a4fbc279844d1addfbf7d6b6fd843b3"
+ref = "ec818dd0309d127fd1adbcafbd2f3f47a33f176b"
 
 # Library art can advance independently of the tested game payload.
 [dependencies.wurm_art]
@@ -80,4 +80,4 @@ ref = "57ea3dc3eb0065898e3e48e33f0105ec595db575"
 [dependencies.css]
 # The publisher's verified Gitea origin carries the reviewed releases.
 git = "https://git.waozi.xyz/kryonlabs/css.git"
-ref = "c65010b8342555912c82c06f01ff18bca62def89"
+ref = "5159bc63d3a78e6a6e61e52927b94acde65ef996"
