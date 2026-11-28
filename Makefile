@@ -9,6 +9,10 @@ KRYON_DIR = $(shell $(ZIRAN) pkg path kryon $(LOCK_FLAGS))
 ENTITY_DIR = $(shell $(ZIRAN) pkg path entity $(LOCK_FLAGS))
 # Optional manifest of already exported game artifacts (never compiler inputs).
 GAME_ARTIFACT_MANIFEST ?=
+# Kryon's test driver is compiled only for builds requested by UI test goals.
+ifneq ($(filter ui-test standalone-ui-test collection-ui-test scroll-ui-test navigation-ui-test android-offline-ui-test compatibility-test,$(MAKECMDGOALS)),)
+export KRYON_TEST_DRIVER := 1
+endif
 APPS_BUNDLE := build/apps-ui/apps.zx
 APPS_SHA256 := $(shell cat apps-controller.sha256)
 # Arcade's UI tests drive the app with Arcade's own tests/ui_driver.py. The
@@ -78,7 +82,7 @@ build/ziran/libziran.a: ziran.lock $(RUNTIME_SOURCES)
 build/arcade: build/entity.zx $(wildcard src/*.zi) $(wildcard src/*.tsx) src/catalog.zi ziran.toml ziran.lock Makefile scripts/build-desktop.py build/ziran/libziran.a
 	python3 scripts/build-desktop.py --output '$@'
 
-build/shovey: build/entity.zx $(wildcard src/*.zi) src/catalog.zi ziran.toml ziran.lock Makefile scripts/build-desktop.py build/ziran/libziran.a
+build/shovey: build/entity.zx $(wildcard src/*.zi) $(wildcard src/*.tsx) src/catalog.zi ziran.toml ziran.lock Makefile scripts/build-desktop.py build/ziran/libziran.a
 	python3 scripts/build-desktop.py --standalone-shovey --output '$@'
 
 run: all
@@ -109,21 +113,28 @@ test: all
 chess-engine-test:
 	sh tests/chess_engine_zi_test.sh '$(ZIRAN)'
 
-chess-app-test: all
+.PHONY: chess
+chess: build/chess/chess.zx
+
+build/chess/chess.zx: $(wildcard apps/chess/*.zi apps/chess/*.tsx apps/chess/locales/*.txt assets/chess/* assets/chess/pieces/*) apps/chess/catalog.json ziran.lock scripts/build-chess.py
+	python3 scripts/build-chess.py
+
+chess-app-test: build/chess/chess.zx build/ziran/libziran.a
 	sh tests/chess_app_test.sh '$(ZIRAN)'
 
 ui-test: collection-ui-test
 
-inbe-ui-test:
+inbe-ui-test: build/chess/chess.zx
 	@test -n "$(INBE_BINARY)" || { echo 'Set INBE_BINARY to the intended compatible host'; exit 2; }
 	@test -n "$(INBE_SOURCE)" || { echo 'Set INBE_SOURCE to the intended compatible host checkout'; exit 2; }
 	env -u DISPLAY -u WAYLAND_DISPLAY -u XAUTHORITY -u DBUS_SESSION_BUS_ADDRESS \
-		-u SESSION_MANAGER -u GDK_DISPLAY YUE_DESKTOP_RECOVERY=0 SDL_AUDIODRIVER=dummy APP_NO_TRAY=1 \
+		-u SESSION_MANAGER -u GDK_DISPLAY HARMONY_DESKTOP_RECOVERY=0 YUE_DESKTOP_RECOVERY=0 SDL_AUDIODRIVER=dummy APP_NO_TRAY=1 \
 		timeout 240s xvfb-run -a -n 400 -s '-screen 0 1280x1000x24' python3 tests/chess_inbe_ui_test.py '$(INBE_BINARY)'
 
-compatibility-test:
+compatibility-test: build/chess/chess.zx
 	@test -n "$(INBE_BINARY)" || { echo 'Set INBE_BINARY to the intended compatible host'; exit 2; }
-	python3 scripts/verify-compatibility.py --inbe-binary '$(INBE_BINARY)' $(if $(OLDEST_INBE_BINARY),--oldest-inbe-binary '$(OLDEST_INBE_BINARY)',)
+	@test -n "$(INBE_SOURCE)" || { echo 'Set INBE_SOURCE to the intended compatible host checkout'; exit 2; }
+	python3 scripts/verify-compatibility.py --inbe-binary '$(INBE_BINARY)' --inbe-source '$(INBE_SOURCE)' $(if $(OLDEST_INBE_BINARY),--oldest-inbe-binary '$(OLDEST_INBE_BINARY)',)
 
 catalog-host-test:
 	@test -n "$(INBE_SOURCE)" || { echo 'Set INBE_SOURCE to the intended compatible host checkout'; exit 2; }
@@ -131,23 +142,23 @@ catalog-host-test:
 
 standalone-ui-test: all
 	env -u DISPLAY -u WAYLAND_DISPLAY -u XAUTHORITY -u DBUS_SESSION_BUS_ADDRESS \
-		-u SESSION_MANAGER -u GDK_DISPLAY YUE_DESKTOP_RECOVERY=0 SDL_AUDIODRIVER=dummy \
+		-u SESSION_MANAGER -u GDK_DISPLAY HARMONY_DESKTOP_RECOVERY=0 YUE_DESKTOP_RECOVERY=0 SDL_AUDIODRIVER=dummy \
 		timeout 240s xvfb-run -a -n 400 -s '-screen 0 1280x1000x24' python3 tests/shovey_standalone_ui_test.py --binary '$(CURDIR)/build/shovey'
 
 collection-ui-test: all
 	env -u DISPLAY -u WAYLAND_DISPLAY -u XAUTHORITY -u DBUS_SESSION_BUS_ADDRESS \
-		-u SESSION_MANAGER -u GDK_DISPLAY YUE_DESKTOP_RECOVERY=0 SDL_AUDIODRIVER=dummy \
+		-u SESSION_MANAGER -u GDK_DISPLAY HARMONY_DESKTOP_RECOVERY=0 YUE_DESKTOP_RECOVERY=0 SDL_AUDIODRIVER=dummy \
 		timeout 240s xvfb-run -a -n 400 -s '-screen 0 1280x1000x24' python3 tests/collection_ui_test.py --binary '$(CURDIR)/build/arcade'
 
 scroll-ui-test: all
 	env -u DISPLAY -u WAYLAND_DISPLAY -u XAUTHORITY -u DBUS_SESSION_BUS_ADDRESS \
-		-u SESSION_MANAGER -u GDK_DISPLAY YUE_DESKTOP_RECOVERY=0 SDL_VIDEODRIVER=x11 SDL_AUDIODRIVER=dummy \
+		-u SESSION_MANAGER -u GDK_DISPLAY HARMONY_DESKTOP_RECOVERY=0 YUE_DESKTOP_RECOVERY=0 SDL_VIDEODRIVER=x11 SDL_AUDIODRIVER=dummy \
 		timeout 120s xvfb-run -a -n 400 -s '-screen 0 1280x1000x24' python3 tests/shovey_scroll_ui_test.py \
 		--binary '$(CURDIR)/build/arcade' --binary '$(CURDIR)/build/shovey'
 
 navigation-ui-test: all
 	env -u DISPLAY -u WAYLAND_DISPLAY -u XAUTHORITY -u DBUS_SESSION_BUS_ADDRESS \
-		-u SESSION_MANAGER -u GDK_DISPLAY YUE_DESKTOP_RECOVERY=0 SDL_VIDEODRIVER=x11 SDL_AUDIODRIVER=dummy \
+		-u SESSION_MANAGER -u GDK_DISPLAY HARMONY_DESKTOP_RECOVERY=0 YUE_DESKTOP_RECOVERY=0 SDL_VIDEODRIVER=x11 SDL_AUDIODRIVER=dummy \
 		timeout 150s xvfb-run -a -n 400 -s '-screen 0 1280x1000x24' python3 tests/standalone_navigation_ui_test.py \
 		--binary '$(CURDIR)/build/arcade' --binary '$(CURDIR)/build/shovey'
 
@@ -199,7 +210,7 @@ android-gplay: collection
 .PHONY: android-offline-ui-test
 android-offline-ui-test: build/arcade build/entity.zx
 	env -u DISPLAY -u WAYLAND_DISPLAY -u XAUTHORITY -u DBUS_SESSION_BUS_ADDRESS \
-		-u SESSION_MANAGER -u GDK_DISPLAY YUE_DESKTOP_RECOVERY=0 SDL_AUDIODRIVER=dummy \
+		-u SESSION_MANAGER -u GDK_DISPLAY HARMONY_DESKTOP_RECOVERY=0 YUE_DESKTOP_RECOVERY=0 SDL_AUDIODRIVER=dummy \
 		timeout 240s xvfb-run -a -n 400 -s '-screen 0 1280x1000x24' python3 tests/android_offline_ui_test.py --binary '$(CURDIR)/build/arcade'
 
 .PHONY: android-shovey android-shovey-release android-shovey-bundle

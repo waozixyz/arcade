@@ -1,7 +1,7 @@
 [package]
 name = "Arcade"
 entry = "src/desktop.zi"
-module_roots = ["src", "apps", "tests"]
+module_roots = ["src", "apps", "apps/chess", "tests"]
 # Kryon's Android host draws the TSX Frame in src/app.tsx.
 bridge_modules = ["app"]
 
@@ -42,7 +42,7 @@ ref = "5c13e3ce058bfbac15d7cd87883444ca0b55ff3b"
 [dependencies.shovey]
 # The publisher's verified Gitea origin carries the reviewed milestone.
 git = "https://git.waozi.xyz/waozi/shovey.git"
-ref = "180c7bcfe65d7086e0b8d95461a70c5a121be8e8"
+ref = "340c5733540e82e6bff6656ee6e3a71c99689650"
 
 [dependencies.entity]
 # The publisher's verified Gitea origin carries the reviewed releases.
@@ -55,7 +55,7 @@ ref = "master"
 
 [dependencies.wurm]
 git = "https://git.waozi.xyz/waozi/wurm.git"
-ref = "8b189849bec0ba5a6d132a7e938e5c18b85d7db2"
+ref = "9c28b24e6271d277a02108e0c275b507f9532572"
 
 [dependencies.game2d]
 # The publisher's verified Gitea origin carries the reviewed releases.
@@ -64,7 +64,7 @@ ref = "d096c45a7e15a2b2ba51e920a50de2157e12f0e9"
 
 [dependencies.choano]
 git = "https://git.waozi.xyz/waozi/choano.git"
-ref = "1aaebadc02315cdc92b9d78a61dbc41d66600c1c"
+ref = "28dc47299a4fbc279844d1addfbf7d6b6fd843b3"
 
 # Library art can advance independently of the tested game payload.
 [dependencies.wurm_art]

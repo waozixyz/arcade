@@ -20,8 +20,8 @@
     "shovey": {
       "id": "arcade.shovey",
       "title": "Shovey",
-      "version": "0.6.171",
-      "sequence": 176,
+      "version": "0.6.178",
+      "sequence": 177,
       "host_api": 50
     },
     "shovey-editor": {

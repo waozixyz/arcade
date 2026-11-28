@@ -2,32 +2,35 @@
 // friend list. It is one of the apps the node offers; the host runs it
 // through the generic app interface and never needs code of its own for it.
 #import "apps/node_types"
-#import, file "chess_view.zi";
+#import "chess_ui";
+Model :: #import "chess_model";
 host_api :: #system_library "host_api";
 ReadAppHost :: () -> AppMessage #foreign host_api;
 WriteAppHost :: (message: AppMessage) #foreign host_api;
 
-ChessApply :: (message: AppMessage) -> AppMessage {
-    message.succeeded = true
-    if message.action == APP_ROUTE {
-        return message
+ChessApply :: () -> AppMessage {
+    Model.state.succeeded = true
+    if Model.state.action == APP_ROUTE {
+        return Model.state
     }
-    if message.action == APP_FRAME {
-        return ChessView(message)
+    if Model.state.action == APP_FRAME {
+        return ChessView()
     }
-    message.succeeded = false
-    return message
+    Model.state.succeeded = false
+    return Model.state
 }
 
 #program_export "ChessMain"
 Main :: () -> s32 {
-    message := ReadAppHost()
-    if message.abi != MODULE_ABI {
+    // The native host boundary owns the message's backing storage. The TSX
+    // frame borrows it during this call instead of retaining a caller's view.
+    Model.state = ReadAppHost()
+    if Model.state.abi != MODULE_ABI {
         return -1
     }
-    if message.action == MODULE_IDENTIFY {
+    if Model.state.action == MODULE_IDENTIFY {
         return MODULE_NODE_APP
     }
-    WriteAppHost(ChessApply(message))
+    WriteAppHost(ChessApply())
     return 0
 }

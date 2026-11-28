@@ -37,13 +37,10 @@ ArcadeReceipt :: () -> string {
 ArcadeFrame :: (session: Session) -> bool {
     BeginCanvasFrame()
     viewport := CanvasViewport()
-    modifiers := CanvasModifiers()
-    KeyboardModifiersSend(session, modifiers)
-    key := CanvasPressedKey()
+    key, modifiers := CanvasInputTake(session)
     if key == 256 && CollectionBack() { key = 0 }
+    KeyboardModifiersSend(session, modifiers)
     KeyboardSend(session, key)
-    point := CanvasTypedCodepoint()
-    while point != 0 { unused TypedCodepointSend(session, point); point = CanvasTypedCodepoint() }
     pointer := PollPointer()
     TreePointerUpdate(session, pointer)
     TreeSecondaryPointerUpdate(session, PollSecondaryPointer())

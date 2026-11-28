@@ -62,14 +62,16 @@ version and sequence together. No release tags are created manually.
 
 `scripts/package-release.py` invokes the Apps package's signed Daochi
 publisher, `scripts/node_release.py`, with Arcade's ledger and bundle
-directory and the publisher pins released Inbe ships. It preserves the existing
+directory. Supply the publisher pins released Inbe ships with
+`--publishers /absolute/path/to/publishers.json`, or set `INBE_SOURCE` to its
+checkout. It preserves the existing
 publisher key, `inbe.chess` identity, immutable payloads, increasing release
 sequence and node receiver. No second update protocol is introduced.
 
 Before node publication, run:
 
 ```sh
-make compatibility-test INBE_BINARY=/absolute/path/to/intended/inbe
+make compatibility-test INBE_BINARY=/absolute/path/to/intended/inbe INBE_SOURCE=/absolute/path/to/host/checkout
 ```
 
 For a node release, also supply `OLDEST_INBE_BINARY` for the oldest released

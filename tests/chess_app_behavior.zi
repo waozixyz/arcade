@@ -5,15 +5,16 @@
 #import "std/bundle_host"
 #import "std/byte_text_linux"
 #import "std/file"
-#import "vec"
-#import "hosted_app"
-#import "hosted_values"
-#import "widget_codec"
-#import "geometry"
-#import "text_props"
-#import "button_props"
-#import "press_props"
-#import "scroll_props"
+#import "std/vec"
+#import "kryon/hosted_app"
+#import "kryon/bundle_names"
+#import "kryon/hosted_values"
+#import "kryon/widget_codec"
+#import "kryon/geometry"
+Text :: #import "kryon/text";
+Button :: #import "kryon/button";
+Press :: #import "kryon/press";
+Scroll :: #import "kryon/scroll";
 #import "apps/node_types"
 #import "apps/node_codec"
 #import "translations"
@@ -372,9 +373,9 @@ RecordAt :: (player: *Player, name: string) -> s32 {
     return -1
 }
 
-PressFor :: (player: *Player, props: PressProps) -> PressResult {
+PressFor :: (player: *Player, props: Press.Props) -> Press.PressResult {
     if player.press_next >= player.press_count {
-        return PressResult.{}
+        return Press.PressResult.{}
     }
     event := player.presses[player.press_next]
     player.press_next += 1
@@ -386,9 +387,9 @@ PressFor :: (player: *Player, props: PressProps) -> PressResult {
     x := props.bounds.x + (cast(float32)column + 0.5) * cell
     y := props.bounds.y + (cast(float32)row + 0.5) * cell
     if event.released {
-        return PressResult.{.clicked = true, .released = true, .x = x, .y = y}
+        return Press.PressResult.{.clicked = true, .released = true, .x = x, .y = y}
     }
-    return PressResult.{.down = true, .x = x, .y = y}
+    return Press.PressResult.{.down = true, .x = x, .y = y}
 }
 
 Call :: (context: *void, module: *u8, function: *u8,
@@ -519,12 +520,12 @@ Call :: (context: *void, module: *u8, function: *u8,
         result.* = HostScalar("bool", 1)
         return 1
     }
-    if owner == "text_widget" && name == "TextHostedHost" && count == 2 {
+    if ModuleName(owner, "text") && name == "TextHostedHost" && count == 2 {
         text := WidgetDecodeTextProps(arguments[1], *text_codec)
         Draw(player, text.text)
         return 1
     }
-    if owner == "button_widget" && name == "ButtonHostedHost" && count == 2 {
+    if ModuleName(owner, "button") && name == "ButtonHostedHost" && count == 2 {
         button := WidgetDecodeButtonProps(arguments[1], *button_codec)
         Draw(player, button.label)
         if button.detail.count > 0 {
@@ -537,27 +538,27 @@ Call :: (context: *void, module: *u8, function: *u8,
         result.* = HostScalar("s32", ifx pressed then 1 else 0)
         return 1
     }
-    if owner == "press_widget" && name == "PressHostedHost" && count == 2 {
+    if ModuleName(owner, "press") && name == "PressHostedHost" && count == 2 {
         props := WidgetDecodePressProps(arguments[1], *press_codec)
         result.* = WidgetEncodePressResult(PressFor(player, props), *press_result_codec)
         return 1
     }
-    if owner == "scroll_widget" && name == "ScrollHostedHost" && count == 2 {
+    if ModuleName(owner, "scroll") && name == "ScrollHostedHost" && count == 2 {
         props := WidgetDecodeScrollProps(arguments[1], *scroll_codec)
-        scrolled := ScrollResult.{.opened = true, .viewport = props.bounds,
+        scrolled := Scroll.ScrollResult.{.opened = true, .viewport = props.bounds,
             .content = Rectangle.{props.bounds.x, props.bounds.y, props.bounds.width,
                 cast(float32)props.content_height}}
         result.* = WidgetEncodeScrollResult(scrolled, *scroll_result_codec)
         return 1
     }
-    if owner == "box_widget" && name == "BoxHostedHost" {
+    if ModuleName(owner, "box") && name == "BoxHostedHost" {
         result.* = HostScalar("s32", 0)
         return 1
     }
-    if owner == "image_widget" && name == "ImageHostedHost" {
+    if ModuleName(owner, "image") && name == "ImageHostedHost" {
         return 1
     }
-    if owner == "tree" && name == "EndHostedHost" {
+    if ModuleName(owner, "tree") && name == "EndHostedHost" {
         result.* = HostScalar("bool", 1)
         return 1
     }

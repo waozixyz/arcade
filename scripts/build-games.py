@@ -29,7 +29,7 @@ def digest(path):
 
 
 def bundle_metadata(path, name):
-    """Read a ZX 28 export's entry, asset index and bounded metadata.
+    """Read a ZX 29 export's entry, asset index and bounded metadata.
 
     build/zx-metadata opens and verifies the bundle with the Ziran runtime;
     none of its code runs.

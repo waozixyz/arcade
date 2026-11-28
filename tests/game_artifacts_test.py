@@ -18,13 +18,14 @@ importer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(importer)
 
 
-TOOLCHAIN = Path(subprocess.check_output([str(ROOT / 'scripts/ziran.sh'), 'pkg', 'path', 'ziran', '--locked'],
+LOCK_FLAGS = [] if (ROOT / 'ziran.local.toml').exists() else ['--locked']
+TOOLCHAIN = Path(subprocess.check_output([str(ROOT / 'scripts/ziran.sh'), 'pkg', 'path', 'ziran', *LOCK_FLAGS],
                                         cwd=ROOT, text=True).strip().splitlines()[-1])
 EXPORTS = {}
 
 
 def zx(descriptor, requirements=None, extra=(), catalog='catalog.json'):
-    """A real ZX 28 export, entry portable:Main, of the game's packed assets."""
+    """A real ZX 29 export, entry portable:Main, of the game's packed assets."""
     public = {k: v for k, v in descriptor.items() if k not in ('build_defines', 'prepare_assets')}
     name = descriptor['name']
     assets = [(f'assets/{name}/{catalog}', json.dumps(public).encode()),

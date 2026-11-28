@@ -11,8 +11,8 @@ include="$toolchain/include"
 unset DISPLAY WAYLAND_DISPLAY XAUTHORITY DBUS_SESSION_BUS_ADDRESS
 rm -rf "$work"
 mkdir -p "$work/c"
-"$ziran" build --target=c --no-main --entry chess_engine_behavior:Check --root "$root/tests" \
-    --module-path "$toolchain/std" -o "$work/c" "$root/tests/chess_engine_behavior.zi"
+"$ziran" build --project --locked --target=c --no-main --entry chess_engine_behavior:Check --root "$root/tests" \
+    -o "$work/c" "$root/tests/chess_engine_behavior.zi"
 cat > "$work/c/main.c" <<'C'
 #include <stdio.h>
 #include "chess_engine_behavior.h"

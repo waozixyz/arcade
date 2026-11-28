@@ -58,9 +58,9 @@ def campaign_progress(data):
 
 
 def enter_shovey_play(driver):
-    """Use the game's normal title and, where present, its world map."""
-    driver.wait(label='Play', role='button', timeout=60)
-    driver.press(label='Play', role='button')
+    """The title's primary action starts the selected level."""
+    driver.wait(key=49224, role='button', timeout=60)
+    driver.press(key=49222, role='button')
     deadline = time.monotonic() + 30
     while time.monotonic() < deadline:
         if driver.find(key=20105, visible=True):
@@ -146,9 +146,6 @@ def main():
         return f"{(size * 10 + 500000) // 1000000 / 10:.1f} MB"
     sizes = {name: size_text(entry['bytes']) for name, entry in by_name.items()}
     output = args.output or root / "work/collection-ui-test"
-    # The Classic heading counts its levels, which Shovey's level file lists.
-    shovey = Path(subprocess.check_output([str(root / "scripts/ziran.sh"), "pkg", "path", "shovey"], text=True).strip())
-    classic = len(json.loads((shovey / "levels/approved.json").read_text())["levels"])
     output.mkdir(parents=True, exist_ok=True)
     from ui_driver import UiDriver
     driver = UiDriver(output / "driver")
@@ -306,11 +303,10 @@ def main():
             assert any(n['selected'] and n['height']>100 for n in driver.find(label='Shovey',role='button'))
             finish_download('Shovey')
             server['game_delay'] = 0
-            driver.wait(label='Play',role='button',timeout=60)
+            driver.wait(label='Level 1',role='button',timeout=60)
             assert not driver.find(label="Restart", role="button"), "A game opens its own title"
             capture(child, "shovey-title")
             enter_shovey_play(driver)
-            driver.wait(label=f"Level 1 / {classic}")
             answer_level_updates(driver)
             # Desktop input already chooses keyboard controls; touch hosts
             # still ask before the first level.
@@ -318,7 +314,8 @@ def main():
                 driver.press(label="Swipe and tap")
                 driver.wait_gone(label="How do you want to move?", role="text")
             driver.wait(label='Restart', role='button')
-            assert not driver.find(label="Play", role="button"), "Play enters gameplay from the game title"
+            driver.wait(label='Wall', role='image')
+            assert not driver.find(key=49222, role='button'), "The title action enters gameplay"
             assert len(driver.find(label="Back", role="button", visible=True)) == 1
             home = driver.find(label='Arcade', role='button', visible=True)[0]
             back = driver.find(label='Back', role='button', visible=True)[0]
@@ -328,7 +325,7 @@ def main():
                 driver.key(direction)
                 driver.wait_idle(frames=5)
             driver.press(label="Back", role="button")
-            driver.wait(label="Play", role="button")
+            driver.wait(key=49224, role="button")
             driver.key(290)
             driver.wait(key=50400,visible=True)
             saved = wait(lambda: record.read_bytes() if record.exists() else None, "Classic did not save")
@@ -353,7 +350,7 @@ def main():
             driver.key("escape")
             driver.wait(label='Open',role='button')
             driver.press(label='Previous',role='button')
-            driver.wait(label='Play',role='button')
+            driver.wait(key=49224,role='button')
             assert not driver.find(key=50400,visible=True), 'Editor Back returns to the game title'
             driver.key(290)
             driver.wait(key=50400,visible=True)
@@ -417,7 +414,7 @@ def main():
             requested = list(server['requests'])
             server['offline'] = True
         with application(profile, "restore", "--app", "arcade.shovey"):
-            driver.wait(label="Play", role="button")
+            driver.wait(key=49224, role="button")
             assert not driver.find(label="Restart", role="button"), "Offline reopen retains normal title entry"
             assert campaign_progress(record.read_bytes()) == campaign_progress(saved), "Classic progress changed on restart"
         # Allowed automatic library refresh may retry its metadata while

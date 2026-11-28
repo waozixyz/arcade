@@ -1,6 +1,6 @@
 // Bounded import of a single PGN main line or a FEN study position.
 // The caller keeps the old study until the temporary line is complete.
-#import "vec"
+#import "std/vec"
 #import, file "notation.zi";
 #import, file "engine.zi";
 

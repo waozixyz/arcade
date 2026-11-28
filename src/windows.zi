@@ -1,5 +1,5 @@
-// Windows: standalone Shovey on Kryon's Windows desktop host. It draws the Frame
-// Android draws (src/app.zi), from the collection beside the program, and
+// Windows: standalone Shovey on Kryon's Windows desktop host. It draws the TSX Frame
+// Android draws (src/app.tsx), from the collection beside the program, and
 // adds the window, keyboard, scrolling and test driver src/desktop.zi gives
 // Linux.
 #import "kryon/desktop_runtime"
@@ -14,7 +14,8 @@
 #import "kryon/test_driver"
 #import "std/c_string"
 #import "std/timer_linux"
-#import "app"
+App :: #import "app";
+KryonApp :: #import "kryon/app";
 #import "collection_host"
 #import "platform"
 
@@ -45,11 +46,7 @@ WindowsDraw :: (session: Session) -> bool {
         unused EndDesktopFrame()
         return false
     }
-    if Frame(session, viewport) != 0 {
-        TreeCancel(session)
-        unused EndDesktopFrame()
-        return false
-    }
+    KryonApp.CallDraw(App.Frame, session.slot, session.epoch, viewport)
     if EndFrame(session) != FrameStatus.FrameOk {
         unused EndDesktopFrame()
         return false

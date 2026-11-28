@@ -17,7 +17,6 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--binary', type=Path, required=True)
 parser.add_argument('--campaign', type=Path, required=True)
 args = parser.parse_args()
-sys.path.insert(0, str(ROOT.parent / 'breeze/tests'))
 from ui_driver import UiDriver
 output = ROOT / 'build/scratch/chest-account-ui'
 output.mkdir(parents=True, exist_ok=True)

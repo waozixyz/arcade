@@ -17,6 +17,9 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from android_catalog import bundle_assets as executable_assets
+
+
 API_ROOT = "https://api.waozi.xyz"
 CATALOG_PATH = "assets/apps/catalog.json"
 BUNDLE_LIMIT = 64 * 1024 * 1024
@@ -72,7 +75,17 @@ class Reader:
 
 def catalog_from_bundle(path):
     with Reader(path) as reader:
-        if reader.take(8) not in (b"ZX\0\0\x1a\0\0\0", b"ZX\0\0\x1b\0\0\0"):
+        header = reader.take(8)
+        if header == b"ZX\0\0\x1d\0\0\0":
+            try:
+                assets = executable_assets(header + reader.take(reader.remaining), BUNDLE_LIMIT)
+            except AssertionError as error:
+                raise ValueError(str(error)) from error
+            catalog = assets.get(CATALOG_PATH)
+            if catalog is None or len(catalog) > CATALOG_LIMIT:
+                raise ValueError("invalid collection catalog")
+            return json.loads(catalog)
+        if header not in (b"ZX\0\0\x1a\0\0\0", b"ZX\0\0\x1b\0\0\0"):
             raise ValueError("unsupported bundle")
         reader.text()
         reader.text()

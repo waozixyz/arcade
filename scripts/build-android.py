@@ -111,6 +111,7 @@ def main():
     sdk = Path(os.environ.get('ANDROID_SDK_ROOT') or os.environ.get('ANDROID_HOME') or Path.home() / 'Android/Sdk')
     env = {key: value for key, value in os.environ.items() if key not in ('DISPLAY', 'WAYLAND_DISPLAY', 'XAUTHORITY', 'DBUS_SESSION_BUS_ADDRESS')}
     env.update(ANDROID_HOME=str(sdk), ANDROID_SDK_ROOT=str(sdk),
+               ZIRAN_PACKAGE_ID=json.loads((ROOT / 'ziran.lock').read_text())['root']['dependencies']['kryon'],
                LIBOQS_DIR=str(package('liboqs')), MONOCYPHER_DIR=str(package('monocypher')),
                KRYON_ANDROID_WEBP_DIR=str(package('libwebp')))
     command = ['sh', str(ROOT / 'droid/gradlew'), '-p', str(ROOT / 'droid'), '--no-daemon', '--max-workers=2',

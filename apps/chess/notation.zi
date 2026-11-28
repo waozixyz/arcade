@@ -1,5 +1,5 @@
 // A separate study line. Seeking and trying variations never writes a game.
-#import "vec"
+#import "std/vec"
 #import, file "engine.zi";
 
 CHESS_NOTATION_LIMIT :: 1200

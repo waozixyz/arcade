@@ -18,4 +18,8 @@ code = '\n'.join([
 assert checker.translation_keys(code, 'shovey_') == {'shovey_title'}
 assert checker.translation_keys(code + '\nText(Label("shovey_owned"))', 'shovey_') == {'shovey_title', 'shovey_owned'}
 assert checker.translation_keys('Label("shovey_missing_translation")', 'shovey_') == {'shovey_missing_translation'}
+assert checker.translation_keys('import * as Chess from "chess_model";\n<Text text="chess_title" />',
+                                'chess_') == {'chess_title'}
+assert checker.translation_keys('Model :: #import "chess_model";\nLabel("chess_model")',
+                                'chess_') == {'chess_model'}
 print('JSON fields excluded; actual labels still require translations')

@@ -49,6 +49,7 @@ Codec :: #import "apps/node_codec";
 #import "entity/entity_records"
 #import "entity/entity_dew"
 #import "entity/leaderboard_native"
+#import "entity/picture_sets"
 #import "kryon/widget_palette"
 #import "kryon/image_raster"
 #if #defined(ANDROID_BUILD) {
@@ -56,12 +57,9 @@ Codec :: #import "apps/node_codec";
 }
 #import, file "collection_loading.zi";
 #import "apps/connection"
-ConnectionUi :: #import "apps/tsx/connection";
 #import "apps/remote_catalog"
 Labels :: #import "apps/words";
 #import "profile_palette"
-#import "apps/game_hud"
-GameHudUi :: #import "apps/tsx/game_hud";
 CollectionUi :: #import "collection_ui";
 collection_dew_text: [32]u8;
 
@@ -202,6 +200,19 @@ CollectionAllows :: (context: *void, node: *AppNode, name: string) -> bool {
     (name == COLLECTION_INPUT_DESKTOP && CollectionInputDesktop())
 }
 
+// The old Choano document shares this game's record directory. Only the
+// current linked account may read its original 64-hex key for migration.
+CollectionChoanoLegacyRecord :: (node: *AppNode, record: string, owner: string) -> bool {
+    if node == null || node.collection || TextUntilNul(node.identity.id[:]) != "xyz.waozi.choano" ||
+    record.count != 81 || record[:14] != "choano.earned." || record[78:] != ".v1" ||
+    owner.count != 64 || record[14:78] != owner { return false }
+    for byte: owner {
+        if !((byte >= #char "a" && byte <= #char "f") ||
+            (byte >= #char "0" && byte <= #char "9")) { return false }
+    }
+    return true
+}
+
 CollectionCall :: (context: *void, node: *AppNode, module: *u8, function: *u8,
     arguments: *HostValue, count: s32, result: *HostValue) -> s32 {
     name := TextFromCString(function)
@@ -235,8 +246,10 @@ CollectionCall :: (context: *void, node: *AppNode, module: *u8, function: *u8,
     if name == "AppRecordHost" && count == 1 &&
     HostScalarValid(arguments[0], "string", cast(s32)HostString) {
         record := AppArgumentText(arguments[0])
+        if record.count >= 64 && !CollectionChoanoLegacyRecord(node, record, RecordsOwnerNow()) { return 0 }
+        if !AppFileNameValid(record) { return 0 }
         saved := CollectionRecordsFor(TextUntilNul(node.identity.id[:]))
-        if saved == null || !AppFileNameValid(record) || record.count >= 64 { return 0 }
+        if saved == null { return 0 }
         AppFileFree(saved.text)
         saved.text = AppFileRead(*saved.files, record)
         if saved.files.status == -1 || saved.text.count >= 65536 { return 0 }
@@ -1005,13 +1018,10 @@ CollectionToolbar :: (session: Session, viewport: Rectangle) {
     unused WidgetPaletteUse(session, ifx entity_shovey then ShoveyHostPalette() else AppCoversPalette())
     defer { unused WidgetPaletteRestore(session) }
     dew := EntityDewBalanceText(collection_dew_text[:])
-    width := 144.0 + 10.0 * cast(float32)dew.count
     profile_path := CollectionProfileImage()
     dew_path := CollectionHudPath("dew.webp")
-    if GameHudUi.AppGameHud(session, AppGameHudProps.{.key = cast(u64)49200,
-            .bounds = Rectangle.{viewport.x + viewport.width - width - 12.0, viewport.y + 12.0, width, 56.0},
-            .dew_text = dew, .profile_label = Labels.AppsLabel(TextUntilNul(collection_host.locale[:]), "profile"), .dew_label = "Dew",
-            .profile_image = profile_path, .dew_image = dew_path}) != 0 { unused EntityShow() }
+    if CollectionUi.CollectionToolbar(session, viewport, dew,
+        TextUntilNul(collection_host.locale[:]), profile_path, dew_path) != 0 { unused EntityShow() }
 }
 
 c :: #system_library "c";
@@ -1175,8 +1185,8 @@ CollectionNodePump :: () {
 CollectionNodeScreen :: (session: Session, viewport: Rectangle) -> bool {
     if collection_node.files == null { return false }
     if collection_node_notice {
-        choice := ConnectionUi.AppConnectionNotice(session, viewport, TextUntilNul(collection_node_locale[:]),
-            collection_package_origin, cast(u64)49500)
+        choice := CollectionUi.CollectionConnectionNotice(session, viewport,
+            TextUntilNul(collection_node_locale[:]), collection_package_origin)
         if choice != APP_CONNECTION_UNDECIDED { unused CollectionNodeChoose(choice) }
         return true
     }

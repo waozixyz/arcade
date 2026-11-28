@@ -4,6 +4,10 @@
 // controller composes its screens in src/*_ui.tsx.
 import { ButtonEmphasis, ButtonTone } from "kryon/control_props";
 import { Color } from "kryon/drawing_props";
+import * as NativeImage from "kryon/image";
+import { AppConnectionNotice } from "apps/tsx/connection";
+import { AppGameHud } from "apps/tsx/game_hud";
+import { AppsLabel } from "apps/words";
 import {
     COLLECTION_UPDATES_DOWNLOAD,
     COLLECTION_UPDATES_DEFER,
@@ -14,8 +18,69 @@ import * as NativeText from "kryon/text";
 import { Session } from "kryon/session";
 import { Box } from "kryon/tsx/box";
 import { Button } from "kryon/tsx/button";
+import { Image } from "kryon/tsx/image";
 import { LoadingIndicator } from "kryon/tsx/loading_indicator";
 import { Text } from "kryon/tsx/text";
+
+export function CollectionToolbar(
+    session: Session,
+    bounds: Rectangle,
+    dew: string,
+    locale: string,
+    profile_image: string,
+    dew_image: string
+): s32 {
+    const width: float32 = 144.0 + 10.0 * float32(dew.count);
+    return AppGameHud(session, {
+        key: u64(49200),
+        bounds: {
+            x: bounds.x + bounds.width - width - 12.0,
+            y: bounds.y + 12.0,
+            width: width,
+            height: 56.0
+        },
+        dew_text: dew,
+        profile_label: AppsLabel(locale, "profile"),
+        dew_label: "Dew",
+        profile_image: profile_image,
+        dew_image: dew_image
+    });
+}
+
+export function CollectionConnectionNotice(
+    session: Session,
+    bounds: Rectangle,
+    locale: string,
+    origin: string
+): s32 {
+    return AppConnectionNotice(session, bounds, locale, origin, u64(49500));
+}
+
+// Use the title's real cover and logo while its collection opens.
+export function CollectionShoveyStartup(
+    session: Session,
+    bounds: Rectangle,
+    art: string,
+    logo: string
+): void {
+    <Image session={session} props={{
+        key: u64(48000), asset_path: art, alt_text: "Shovey", bounds: bounds,
+        fit: NativeImage.ImageFit.ImageFitCover, smooth: true
+    }} />;
+    let width: float32 = bounds.height > bounds.width ? bounds.width * 0.88 : bounds.height * 0.95;
+    if (width > 760.0) { width = 760.0; }
+    if (logo !== "") {
+        <Image session={session} props={{
+            key: u64(48001), asset_path: logo, alt_text: "Shovey",
+            bounds: {
+                x: bounds.x + (bounds.width - width) / 2.0,
+                y: bounds.y + bounds.height * 0.05,
+                width: width, height: width * 0.36
+            },
+            fit: NativeImage.ImageFit.ImageFitContain, smooth: true
+        }} />;
+    }
+}
 
 // The opaque strip above a guest's own navigation, so its translucent
 // surfaces never blend with the game below.
@@ -218,8 +283,8 @@ export function CollectionNodeStartScreen(
 }
 
 // Arcade's desktop startup screen: the library opens while this shows. The
-// caller holds the covers palette; standalone Shovey keeps its own artwork
-// carousel in desktop.zi.
+// caller holds the covers palette; standalone Shovey uses the cover and
+// logo composed by CollectionShoveyStartup above.
 export function CollectionStartupLoading(session: Session, bounds: Rectangle, now: float64): void {
     <Box
         session={session}

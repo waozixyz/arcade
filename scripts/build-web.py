@@ -30,6 +30,9 @@ import subprocess
 import sys
 import tarfile
 
+from android_catalog import bundle_assets as executable_assets
+
+
 ROOT = Path(__file__).resolve().parents[1]
 ZIRAN = str(ROOT / 'scripts/ziran.sh')
 ART_LIMIT = 64 * 1024 * 1024
@@ -39,7 +42,12 @@ COVER_QUALITY = 80
 
 
 def bundle_assets(data):
-    """The files embedded in a ZX v26/v27 bundle by path; never runs it."""
+    """Read embedded assets from published and current Arcade bundles."""
+    if data[:8] == b'ZX\0\0\x1d\0\0\0':
+        try:
+            return executable_assets(data, ART_LIMIT)
+        except AssertionError as error:
+            raise ValueError(str(error)) from error
     if data[:8] not in (b'ZX\0\0\x1a\0\0\0', b'ZX\0\0\x1b\0\0\0') or len(data) > ART_LIMIT:
         raise ValueError('unsupported bundle')
     at = 8

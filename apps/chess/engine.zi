@@ -6,7 +6,7 @@
 // The search runs a bounded number of positions per call and keeps its
 // stack here between calls, so the app keeps drawing while the computer
 // thinks, even in the portable interpreter.
-#import "vec"
+#import "std/vec"
 
 CHESS_EMPTY :: 0
 CHESS_PAWN :: 1

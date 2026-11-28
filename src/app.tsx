@@ -17,7 +17,7 @@ export function Frame(frame: App.Frame): void {
         return;
     }
     const key: s32 = ArcadeFrameKey(session);
-    if (!CollectionFrame(session, viewport, key, 0)) {
+    if (!CollectionFrame(session, viewport, key, s32(0))) {
         CollectionUnavailableScreen(session, viewport);
         return;
     }

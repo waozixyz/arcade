@@ -32,30 +32,30 @@ class ControllerSourceTests(unittest.TestCase):
             (root / 'ziran.local.toml').write_text('unreviewed local dependency')
             package = root / 'cached-apps'
             output = root / 'output'
-            contexts = []
+            toolchain = root / 'cached-ziran'
+            resolutions = []
 
             def resolve(command, *, cwd, text):
-                self.assertEqual(command, ['ziran', 'pkg', 'path', 'apps', '--locked'])
+                self.assertEqual(command[:3], [str(root / 'scripts/ziran.sh'), 'pkg', 'path'])
+                self.assertEqual(command[-1], '--locked')
+                self.assertEqual(cwd, root)
                 self.assertTrue(text)
-                self.assertNotIn('dependencies.wurm', (cwd / 'ziran.toml').read_text())
-                selected = json.loads((cwd / 'ziran.lock').read_text())
-                self.assertEqual(selected['root']['dependencies'], {'apps': 'launcher'})
-                self.assertEqual(selected['packages'], lock['packages'][:2])
-                self.assertEqual(selected['toolchain'], lock['toolchain'])
-                self.assertEqual({p.name for p in cwd.iterdir()}, {'ziran.toml', 'ziran.lock'})
-                contexts.append(cwd)
-                return str(package) + '\n'
+                resolutions.append(command[3])
+                return str({'apps': package, 'ziran': toolchain}[command[3]]) + '\n'
 
             with patch.object(builder.subprocess, 'check_output', side_effect=resolve), \
                  patch.object(builder.subprocess, 'run') as run:
                 builder.build(root, output)
             self.assertEqual(run.call_count, 1)
+            self.assertEqual(resolutions, ['apps', 'ziran'])
             command = run.call_args.args[0]
             self.assertEqual(command, [builder.sys.executable,
                                       str(package / 'scripts/build-ui.py'),
+                                      '--compiler', str(toolchain / 'build/bin/ziran'),
                                       '--output', str(output.resolve())])
-            self.assertEqual(run.call_args.kwargs, {'cwd': contexts[0], 'check': True})
-            self.assertFalse(contexts[0].exists())
+            self.assertEqual(run.call_args.kwargs, {'cwd': package, 'check': True})
+            self.assertEqual({p.name for p in root.iterdir()},
+                             {'ziran.toml', 'ziran.lock', 'ziran.local.toml'})
             self.assertEqual((root / 'ziran.toml').read_text(), manifest)
             self.assertEqual(json.loads((root / 'ziran.lock').read_text()), lock)
             self.assertEqual((root / 'ziran.local.toml').read_text(), 'unreviewed local dependency')

@@ -5,13 +5,17 @@ import io
 import json
 from pathlib import Path
 import struct
+import sys
 import tarfile
 import tempfile
 import unittest
 
 from PIL import Image
 
+from zx_asset_fixture import asset_bundle
+
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts'))
 spec = importlib.util.spec_from_file_location('build_web', ROOT / 'scripts/build-web.py')
 web = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(web)
@@ -184,6 +188,14 @@ class WebLibraryArtTests(unittest.TestCase):
         path.write_bytes(bundle({'assets/apps/catalog.json': json.dumps(catalog).encode()}))
         self.assertIsNone(web.stage_web_library_art(path, self.site))
         self.assertEqual(list(self.site.iterdir()), [])
+
+    def test_current_executable_assets(self):
+        files = {'assets/example.bin': b'\x00\xff'}
+        executable = asset_bundle(files)
+        self.assertEqual(web.bundle_assets(executable), files)
+        for data in (executable[:-1], executable + b'x'):
+            with self.assertRaises(ValueError):
+                web.bundle_assets(data)
 
     def test_truncated_or_trailing_bundles_are_refused(self):
         for data in (self.art[:-3], self.art + b'x', b'PK' + self.art[2:]):

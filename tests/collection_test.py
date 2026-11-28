@@ -28,7 +28,7 @@ art_spec.loader.exec_module(artist)
 def bundle_asset_paths(path):
     """Read the actual bundle index without loading its images or executing it.
 
-    build/zx-metadata opens and verifies the ZX 28 bundle with the Ziran
+    build/zx-metadata opens and verifies the ZX 29 bundle with the Ziran
     runtime; none of its code runs.
     """
     result = subprocess.run([str(ROOT / "build/zx-metadata"), str(path), path.stem],

@@ -1,5 +1,10 @@
 # Chess changelog
 
+## Unreleased
+
+- Build the maintained export with the current ZX29 host interface (API 50).
+- Author the board, computer setup, study, notation and friend-game controls in TSX, retaining the native engine and saved games.
+
 ## [1.2.2] - 2026-11-07
 
 - Runs in the latest Inner Breeze and Arcade.

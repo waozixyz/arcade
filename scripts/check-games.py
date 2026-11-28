@@ -13,7 +13,9 @@ def translation_keys(code, prefix):
     # Package imports and integer fields read from server JSON are not labels.
     # Strip only those argument occurrences: the same key used by the UI must
     # still have a translation.
-    code = re.sub(r'^\s*#import\s+"[^"\n]*"', '', code, flags=re.M)
+    code = re.sub(r'#import(?:\s*,\s*file)?\s*"[^"\n]*"', '', code)
+    code = re.sub(r'^\s*import\s+(?:[^\n{]+|\{[^}]*\})\s+from\s+"[^"\n]*"\s*;?',
+                  '', code, flags=re.M)
     code = re.sub(r'\bShopInteger\s*\(\s*[^,\n]+,\s*"[^"\n]*"', '', code)
     return set(re.findall(r'"(' + re.escape(prefix) + r'[a-z0-9_]+)"', code))
 
@@ -50,7 +52,7 @@ def check(ziran, lock_flags):
         assert version and version[1] == component['version'], 'Run ./update_version.sh'
         assert component['sequence'] > 0
         required = set()
-        for file in manifest.parent.glob('*.zi'):
+        for file in [*manifest.parent.glob('*.zi'), *manifest.parent.glob('*.tsx')]:
             required.update(translation_keys(file.read_text(), game['locale_prefix']))
         locales = {}
         for file in (source / game['locales']).glob('*.txt'):

@@ -23,9 +23,16 @@ their whole board; locked puzzles keep their lock until earned.
 
 The published Arcade carries only its catalog, well under one megabyte. Its host supplies the shared Apps controller (Inner Breeze its own, standalone Arcade the `apps.zx` installed beside it), and the covers and previews download once as one separate art bundle. Library previews stay at 256 pixels. Real gameplay screenshots supply landscape heroes up to 1600 pixels and portrait covers up to 1080 pixels on the longest side, encoded as quality-80 WebP. The complete separate art bundle has a 2 MiB budget for the current games. Full-size originals stay in their game repositories. The verified art bundle stays cached across restarts and is replaced when its content changes. The art lives in `assets/arcade/library/` (`python3 scripts/library-art.py` refreshes it when a game's art changes; the build stops until it does). Inner Breeze needs host interface 35 for it. Each game
 downloads when opened, with its existing identity and saved progress. This
-catalog requires Inner Breeze host API 43. Downloaded games work offline;
+catalog's maintained TSX build requires host interface 50 and the ZX 29
+executable format (`standards/game-v1.json`). Downloaded games work offline;
 standalone Shovey keeps its complete offline collection. Apfelwurm comes from
 its own package, with the same game identity and private editor records.
+
+Arcade's collection consent, toolbar, loading screens and startup artwork are
+authored in `src/collection_ui.tsx`; its profile modal is in `src/entity_ui.tsx`.
+The native hosts keep storage, account services, game loading and platform input.
+Android enters through `src/app.tsx`, using the same collection screens as the
+desktop and Web hosts. Normal UI tests use Arcade's own `tests/ui_driver.py`.
 
 Arcade lists games only. Each game opens on its own normal title screen.
 Editors open from inside their games; installed editor add-ons and saved drafts
@@ -92,6 +99,13 @@ Arcade builds that source into a `.zx` and runs it through the same bounded
 app and Kryon widget interface Inbe uses. The bundle contains its existing
 piece images and translated Chess text. Arcade validates its game identity,
 capabilities and resource paths before opening it.
+
+`make chess` builds the maintained export at `build/chess/chess.zx`, using
+the normal locked graph and all twelve locales. `make chess-app-test`
+checks computer play, saved-game restoration and friend games in the
+portable VM. Its screens are authored in `apps/chess/chess_ui.tsx`; the
+engine, notation and persistence remain native. This export does not enable
+Chess's currently disabled public library card.
 
 Standalone Arcade and Shovey provide Profile at the top right of their
 covers, with the Dew balance directly inside it for connected Waozi-node
@@ -216,7 +230,8 @@ no dependencies. Payloads and supplied sidecars are copied unchanged.
 Automatic remote release artifact retrieval/export wiring is not currently
 available here: obtain exports from the game owner or run its command above.
 The existing published web catalog build does not invoke game builds.
-Inbe remains a dependency for the existing shared interface and signed publisher.
+Inbe compatibility checks use the explicit `INBE_SOURCE` checkout and
+`INBE_BINARY` executable.
 
 ## Saved games
 

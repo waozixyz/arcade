@@ -5,12 +5,16 @@ import importlib.util
 import json
 from pathlib import Path
 import struct
+import sys
 import tarfile
 import tempfile
 import threading
 import unittest
 
+from zx_asset_fixture import asset_bundle
+
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts'))
 spec = importlib.util.spec_from_file_location(
     "wait_published_games", ROOT / "scripts/wait-published-games.py"
 )
@@ -122,6 +126,11 @@ class WaitPublishedGamesTests(unittest.TestCase):
         readiness.wait_for_published_games(self.api_root, self.archive, games, members,
                                            deadline, poll_seconds=0.01,
                                            clock=clock, sleep=clock.sleep)
+
+    def test_current_executable_catalog_passes_the_same_readiness_gate(self):
+        catalog = readiness.catalog_from_bundle(self.bundle)
+        self.bundle.write_bytes(asset_bundle({readiness.CATALOG_PATH: json.dumps(catalog).encode()}))
+        self.wait()
 
     def test_all_packages_ready(self):
         self.wait()

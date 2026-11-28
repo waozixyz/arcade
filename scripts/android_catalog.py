@@ -45,9 +45,40 @@ def bundle_assets(payload, limit):
     # their contents, then inspect every actual asset rather than path strings
     # in the JSON (which intentionally names remote game and art resources).
     assert len(payload) <= limit, 'Bundle exceeds its asset policy budget'
-    stream = io.BytesIO(payload)
+    assert len(payload) >= 64, 'Truncated bundle'
+    magic, version, header_size, entry_size, required, optional, count, flags, total, directory, algorithm, reserved = struct.unpack_from('<4I2Q2I2Q2I', payload)
+    assert magic == 0x585a and version == 29, 'Unsupported catalog bundle'
+    assert (header_size, entry_size, directory, algorithm, reserved) == (64, 32, 64, 1, 0), 'Invalid bundle header'
+    assert required == 1 and flags == 0, 'Unsupported bundle features'
+    assert total == len(payload) and 3 <= count <= 1024, 'Invalid bundle size'
+    expected = 64 + count * 32
+    assert expected <= len(payload), 'Truncated section directory'
+    sections = {}
+    previous = 0
+    for index in range(count):
+        kind, section_flags, offset, size, alignment, section_reserved = struct.unpack_from('<2I2Q2I', payload, 64 + index * 32)
+        assert kind > previous, 'Duplicate or unordered bundle section'
+        previous = kind
+        assert section_reserved == 0 and section_flags in (0, 1), 'Invalid section flags'
+        assert 1 <= alignment <= 4096 and alignment & (alignment - 1) == 0, 'Invalid section alignment'
+        aligned = (expected + alignment - 1) & -alignment
+        assert offset == aligned and offset <= len(payload) and size <= len(payload) - offset, 'Invalid section bounds'
+        assert not any(payload[expected:offset]), 'Invalid section padding'
+        if kind in (1, 2, 3):
+            assert section_flags == 1, 'Missing required section flag'
+        else:
+            assert section_flags == 0, 'Unknown required section'
+        sections[kind] = payload[offset:offset + size]
+        expected = offset + size
+    assert expected == len(payload) and {1, 2, 3} <= sections.keys(), 'Missing or trailing bundle section'
+    manifest = sections[1]
+    assert len(manifest) == 128 and sections[2], 'Invalid bundle manifest'
+    schema, lir, entry, capabilities, variants, asset_count, proof, manifest_reserved = struct.unpack_from('<8I', manifest)
+    assert schema == 1 and lir == 3 and entry < 2**31 and capabilities <= 4096, 'Unsupported bundle manifest'
+    assert variants == proof == manifest_reserved == 0, 'Unsupported bundle manifest'
+    stream = io.BytesIO(sections[3])
     def take(size):
-        assert 0 <= size <= len(payload), 'Invalid bundle field'
+        assert 0 <= size <= len(sections[3]), 'Invalid bundle field'
         data = stream.read(size)
         assert len(data) == size, 'Truncated bundle'
         return data
@@ -55,21 +86,16 @@ def bundle_assets(payload, limit):
         return struct.unpack('<I', take(4))[0]
     def text():
         return take(number())
-    # ZX 26 and 27 share this layout; 27 only marks composed library modules.
-    assert take(8) in (b'ZX\0\0\x1a\0\0\0', b'ZX\0\0\x1b\0\0\0'), 'Unsupported catalog bundle'
-    text(); text()
-    for _ in range(number()):
-        text(); text()
-    for _ in range(number()):
-        for _ in range(7):
-            text()
-        take(8); text(); take(4)
-    for _ in range(number()):
-        text(); text(); text()
-    take(number())
+    assert number() == asset_count, 'Mismatched asset count'
+
     assets = {}
-    for _ in range(number()):
-        name = text().decode()
+    previous_name = b''
+    for _ in range(asset_count):
+        raw_name = text()
+        assert raw_name > previous_name and b'\0' not in raw_name, 'Invalid asset order or name'
+        previous_name = raw_name
+        name = raw_name.decode()
+        assert name and not name.startswith('/') and all(part not in ('', '.', '..') for part in name.split('/')), 'Invalid asset path'
         assert name not in assets, 'Duplicate bundle asset'
         assets[name] = take(number())
     assert not stream.read(1), 'Trailing bundle bytes'

@@ -39,6 +39,7 @@ def main():
     if generated.exists():
         shutil.rmtree(generated)
     subprocess.run([ZIRAN, 'build', '--project', *lock, '--target=c', '--define', 'PLATFORM_DESKTOP',
+                    *(['--define', 'KRYON_TEST_DRIVER'] if os.environ.get('KRYON_TEST_DRIVER') else []),
                     *(['--define', 'SHOVEY_STANDALONE'] if args.standalone_shovey else []),
                     '--entry', 'desktop:main', '-o', str(generated), 'src/desktop.zi'], cwd=ROOT, check=True)
     libraries = subprocess.check_output(['pkg-config', '--libs', 'sdl2', 'cairo', 'freetype2',

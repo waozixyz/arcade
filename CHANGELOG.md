@@ -2,8 +2,14 @@
 
 ## [Unreleased]
 
-- Build on Ziran 0.5.0 and Kryon b45cc524 with its namespaced widgets. Game
-  exports are read as one-format ZX 28 through `build/zx-metadata`, which
+- Author Arcade's collection, profile and startup UI in maintained Kryon TSX components.
+
+- Download standalone Wurm from its own releases; Arcade keeps its catalog and game archive.
+
+- Open the full Arcade catalog in Breeze and keep Choano progress available in the hosted game.
+
+- Build maintained TSX components on the locked Ziran and Kryon graph. Game
+  exports are read as one-format ZX 29 through `build/zx-metadata`, which
   verifies a bundle without running it. Add-ons carry their game's code, so
   collections no longer mark `shared_code` and `apps.json` no longer accepts
   `shared_code` or `library_entries`. The unused game module-path helper is

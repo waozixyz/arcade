@@ -6,20 +6,14 @@ set -eu
 # a fake node that keeps shared records as Daochi's shared lists do.
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 ziran=${1:-"$root/scripts/ziran.sh"}
-apps=$("$ziran" pkg path apps)
-kryon=$("$ziran" pkg path kryon)
 toolchain=$("$ziran" pkg path ziran)
 work=${CHESS_APP_TEST_DIR:-"$root/build/chess-app-test"}
 unset DISPLAY WAYLAND_DISPLAY XAUTHORITY DBUS_SESSION_BUS_ADDRESS
 rm -rf "$work"
 mkdir -p "$work/c"
-cp "$root/build/games/chess.zx" "$work/chess.zx"
-"$ziran" build --target=c --no-main --entry chess_app_behavior:main --root "$root/tests" \
-    --module-path "$root/src" --module-path "apps=$apps/src" \
-    --module-path "$root/build/game-generated/chess" \
-    --module-path "$kryon/src/backend" --module-path "$kryon/src/ui" \
-    --module-path "kryon=$kryon/src/ui" --module-path "kryon=$kryon/src/backend" \
-    --module-path "$toolchain/std" -o "$work/c" "$root/tests/chess_app_behavior.zi"
+cp "$root/build/chess/chess.zx" "$work/chess.zx"
+"$ziran" build --project --locked --target=c --no-main --entry chess_app_behavior:main --root "$root/tests" \
+    --module-path "$root/build/chess/generated" -o "$work/c" "$root/tests/chess_app_behavior.zi"
 # Modules imported by file keep their directories in the generated C.
 includes=$(find "$work/c" -type d -printf ' -iquote %p')
 # shellcheck disable=SC2046,SC2086

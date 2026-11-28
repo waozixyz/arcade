@@ -57,6 +57,8 @@ android {
         }
         externalNativeBuild {
             cmake {
+                // Build the app and its dependencies, excluding codec example utilities.
+                targets 'main'
                 arguments '-DKRYON_DIR=' + kryonDir,
                     '-DZIRAN_DIR=' + ziranDir,
                     '-DWEBP_DIR=' + webpDir,

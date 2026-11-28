@@ -4,7 +4,6 @@ import importlib.util
 import json
 from pathlib import Path
 import shutil
-import struct
 import subprocess
 import sys
 import tempfile
@@ -15,6 +14,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import android_catalog
+from zx_asset_fixture import asset_bundle as bundle
 
 
 def load(name, script):
@@ -128,14 +128,6 @@ class SynchronizerTests(Fixture):
         self.sync('--wrong', success=False)
         self.assertEqual((self.root / 'VERSION').read_text(), '0.7.116\n')
 
-
-def bundle(assets):
-    def number(value):
-        return struct.pack('<I', value)
-    def text(value):
-        return number(len(value)) + value
-    return (b'ZX\0\0\x1b\0\0\0' + text(b'') * 2 + number(0) * 4 + number(len(assets))
-            + b''.join(text(name.encode()) + text(value) for name, value in assets.items()))
 
 
 class AndroidVerifierTests(Fixture):

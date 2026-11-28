@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 from android_catalog import verify_assets
 import android_catalog
+from zx_asset_fixture import asset_bundle
 
 
 class ProfileAssetResolutionTests(unittest.TestCase):
@@ -84,45 +85,34 @@ class AndroidCatalogTests(unittest.TestCase):
             verify_assets(self.assets | {'arcade.zx': b'packed' * 100000})
 
     def test_reject_game_or_art_inside_bundle(self):
-        def number(n):
-            return struct.pack('<I', n)
-        def text(data):
-            return number(len(data)) + data
-        # Structurally valid ZX with a catalog and an extra embedded asset,
-        # in both bundle versions the toolchain writes (26 plain, 27 composed).
-        cases = [(version, path) for version in (26, 27)
-                 for path in (b'assets/arcade/games/test.zx', b'assets/arcade/covers/test.png')]
-        for version, path in cases:
-            payload = b'ZX\0\0' + number(version) + text(b'') * 2 + number(0) * 4
-            payload += number(2) + text(b'assets/apps/catalog.json') + text(b'{}')
-            payload += text(path) + text(b'payload')
+        for path in ('assets/arcade/games/test.zx', 'assets/arcade/covers/test.png'):
+            payload = asset_bundle({'assets/apps/catalog.json': b'{}', path: b'payload'})
             metadata = json.loads(self.assets['arcade.json'])
             metadata['sha256'] = hashlib.sha256(payload).hexdigest()
-            with self.subTest(version=version, path=path), \
-                    self.assertRaisesRegex(AssertionError, 'Game payload or art'):
+            with self.subTest(path=path), self.assertRaisesRegex(AssertionError, 'Game payload or art'):
                 verify_assets(self.assets | {'arcade.zx': payload, 'arcade.json': json.dumps(metadata).encode()})
 
     def test_reject_game_art_nested_in_entity(self):
         from android_catalog import profile_assets
-        def text(data):
-            return struct.pack('<I', len(data)) + data
-        names = sorted(profile_assets() | {'assets/entity/game-art.png'})
-        payload = b'ZX\0\0\x1b\0\0\0' + text(b'') * 2 + struct.pack('<IIII', 0, 0, 0, 0)
-        payload += struct.pack('<I', len(names))
-        payload += b''.join(text(name.encode()) + text(b'image') for name in names)
+        names = profile_assets() | {'assets/entity/game-art.png'}
+        payload = asset_bundle({name: b'image' for name in names})
         with self.assertRaisesRegex(AssertionError, 'Entity contains'):
             verify_assets(self.assets | {'entity.zx': payload})
 
     def test_reject_modified_profile_art(self):
         from android_catalog import profile_assets
-        def text(data):
-            return struct.pack('<I', len(data)) + data
-        names = sorted(profile_assets())
-        payload = b'ZX\0\0\x1b\0\0\0' + text(b'') * 2 + struct.pack('<IIII', 0, 0, 0, 0)
-        payload += struct.pack('<I', len(names))
-        payload += b''.join(text(name.encode()) + text(b'changed image') for name in names)
+        payload = asset_bundle({name: b'changed image' for name in profile_assets()})
         with self.assertRaisesRegex(AssertionError, 'profile artwork differs'):
             verify_assets(self.assets | {'entity.zx': payload})
+
+    def test_reject_legacy_or_malformed_container(self):
+        valid = asset_bundle({'assets/apps/catalog.json': b'{}'})
+        for offset, format, value in ((4, '<I', 26), (4, '<I', 27), (4, '<I', 28), (40, '<Q', len(valid) + 1),
+                                     (72, '<Q', len(valid) + 1), (96, '<I', 1), (152, '<I', 3)):
+            payload = bytearray(valid)
+            struct.pack_into(format, payload, offset, value)
+            with self.subTest(offset=offset, value=value), self.assertRaises(AssertionError):
+                android_catalog.bundle_assets(payload, 256 * 1024)
 
     def test_reject_packed_policy(self):
         metadata = json.loads(self.assets['arcade.json']) | {'games': 'packed'}

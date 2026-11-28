@@ -1,7 +1,7 @@
 // The game on the board, the computer opponent and games with friends.
 // The engine holds the position of the game on the board; the board keeps
 // a copy of the pieces to draw, since a search moves the engine's pieces.
-#import "vec"
+#import "std/vec"
 #import, file "engine.zi";
 #import "apps/node_types"
 host_api :: #system_library "host_api";

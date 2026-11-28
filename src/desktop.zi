@@ -16,7 +16,6 @@
 #import "collection_host"
 #import "entity_host"
 #import "entity/model"
-Carousel :: #import "kryon/carousel";
 #import "apps/appearance"
 #import "kryon/widget_palette"
 CollectionUi :: #import "collection_ui";
@@ -36,7 +35,7 @@ DrawStartup :: (session: Session, directory: string, standalone: bool = true) ->
     defer { EntityFree(art); EntityFree(logo) }
     if BeginFrame(session, cast(u64)1, viewport) != FrameStatus.FrameOk { return false }
     if standalone {
-        unused Carousel.CarouselArtwork(session, viewport, cast(u64)48000, art, logo, "Shovey")
+        CollectionUi.CollectionShoveyStartup(session, viewport, art, logo)
     } else {
         unused WidgetPaletteUse(session, AppCoversPalette())
         CollectionUi.CollectionStartupLoading(session, viewport,
