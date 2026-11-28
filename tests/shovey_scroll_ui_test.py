@@ -40,11 +40,9 @@ def answer_level_updates(driver, timeout=20):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--binary', type=Path, action='append', required=True)
-    parser.add_argument('--inbe-source', type=Path, required=True)
     args = parser.parse_args()
     assert int(os.environ['DISPLAY'].split(':')[-1].split('.')[0]) >= 400
     assert os.environ['YUE_DESKTOP_RECOVERY'] == '0'
-    sys.path.insert(0, str(args.inbe_source / 'tests'))
     from ui_driver import UiDriver
     root = Path(__file__).resolve().parents[1]
     shovey = Path(subprocess.check_output([str(root / 'scripts/ziran.sh'), 'pkg', 'path', 'shovey'], text=True).strip())

@@ -8,8 +8,10 @@ import tempfile
 import hashlib
 
 ROOT = Path(__file__).resolve().parents[1]
-inbe = Path(os.environ['INBE_SOURCE']) if 'INBE_SOURCE' in os.environ else Path(
-    subprocess.check_output(["ziran", "pkg", "path", "inbe"], cwd=ROOT, text=True).strip())
+source = os.environ.get('INBE_SOURCE', '')
+assert source, 'Set INBE_SOURCE to the intended compatible host checkout'
+inbe = Path(source)
+assert inbe.is_dir(), f'INBE_SOURCE is not a host checkout directory: {source}'
 catalog = json.loads((ROOT / "build/catalog.json").read_text())["games"]
 chess = next(game for game in catalog if game["name"] == "chess")
 assert chess["id"] == "inbe.chess"
@@ -25,7 +27,7 @@ assert chess["kind"] == "game"
 assert (ROOT / "apps/chess/engine.zi").is_file(), "Arcade must own the game"
 assert not (inbe / "apps/chess").exists(), "Inbe must consume Chess, not own another copy"
 assert chess["contract_version"] == 1 and chess["module_api"] == 2
-assert chess["host_api"] == 43 and chess["save_schema"] == 1
+assert chess["host_api"] == 50 and chess["save_schema"] == 1
 assert (ROOT / chess["preview"]).is_file()
 env = {key: value for key, value in os.environ.items()
        if key not in {"DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY", "DBUS_SESSION_BUS_ADDRESS"}}

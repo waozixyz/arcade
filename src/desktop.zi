@@ -19,8 +19,7 @@
 Carousel :: #import "kryon/carousel";
 #import "apps/appearance"
 #import "kryon/widget_palette"
-Box :: #import "kryon/box";
-LoadingIndicator :: #import "kryon/loading_indicator";
+CollectionUi :: #import "collection_ui";
 
 sdl :: #system_library "SDL2";
 SetTitle :: (window: *void, title: *u8) #foreign sdl "SDL_SetWindowTitle";
@@ -40,9 +39,8 @@ DrawStartup :: (session: Session, directory: string, standalone: bool = true) ->
         unused Carousel.CarouselArtwork(session, viewport, cast(u64)48000, art, logo, "Shovey")
     } else {
         unused WidgetPaletteUse(session, AppCoversPalette())
-        unused Box.Draw(session, Box.Props.{.key = cast(u64)48000, .bounds = viewport, .fill = Color.{17, 18, 35, 255}})
-        LoadingIndicator.Draw(session, LoadingIndicator.Props.{.key = cast(u64)48001,
-                .bounds = viewport, .now = cast(float64)MonotonicMilliseconds() / 1000.0})
+        CollectionUi.CollectionStartupLoading(session, viewport,
+            cast(float64)MonotonicMilliseconds() / 1000.0)
         unused WidgetPaletteRestore(session)
     }
     if EndFrame(session) != FrameStatus.FrameOk { return false }

@@ -23,14 +23,12 @@ def board():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--binary', type=Path, required=True)
-    parser.add_argument('--inbe-source', type=Path, required=True)
     args = parser.parse_args()
     assert int(os.environ['DISPLAY'].split(':')[-1].split('.')[0]) >= 400
     assert os.environ['YUE_DESKTOP_RECOVERY'] == '0'
     root = Path(__file__).resolve().parents[1]
     output = root / 'build/editor-records-ui-test'
     output.mkdir(parents=True, exist_ok=True)
-    sys.path.insert(0, str(args.inbe_source / 'tests'))
     from ui_driver import UiDriver
     driver = UiDriver(output / 'driver')
     profile = output / 'profile'

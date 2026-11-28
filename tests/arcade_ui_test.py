@@ -13,8 +13,6 @@ from chess_import_flow import check_import
 ROOT = Path(__file__).resolve().parents[1]
 assert int(os.environ["DISPLAY"].split(":")[-1].split(".")[0]) >= 400
 assert os.environ["YUE_DESKTOP_RECOVERY"] == "0"
-inbe = Path(os.environ["INBE_SOURCE"]) if "INBE_SOURCE" in os.environ else Path(subprocess.check_output(["ziran", "pkg", "path", "inbe"], cwd=ROOT, text=True).strip())
-sys.path.insert(0, str(inbe / "tests"))
 from ui_driver import UiDriver
 
 OUTPUT = Path(os.environ.get('ARCADE_UI_TEST_DIR', ROOT / 'build/ui-test'))

@@ -9,8 +9,10 @@ import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
-INBE = Path(subprocess.check_output([str(ROOT / 'scripts/ziran.sh'), 'pkg', 'path', 'inbe'],
-                                  cwd=ROOT, text=True).strip())
+INBE_SOURCE = os.environ.get('INBE_SOURCE', '')
+assert INBE_SOURCE, 'Set INBE_SOURCE to the intended compatible host checkout'
+INBE = Path(INBE_SOURCE)
+assert INBE.is_dir(), f'INBE_SOURCE is not a host checkout directory: {INBE_SOURCE}'
 sys.path.insert(0, str(INBE / 'tests'))
 from ui_driver import UiDriver
 from chess_import_flow import check_import

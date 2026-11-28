@@ -5,12 +5,10 @@ from PIL import Image, ImageOps, ImageChops, ImageStat
 root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--binary', type=Path, default=root / 'build/arcade')
-parser.add_argument('--inbe-source', type=Path, required=True)
 args = parser.parse_args()
 assert int(os.environ['DISPLAY'].split(':')[-1].split('.')[0]) >= 400
 assert os.environ['YUE_DESKTOP_RECOVERY'] == '0'
 sys.path.insert(0, str(root / 'tests'))
-sys.path.insert(0, str(args.inbe_source / 'tests'))
 from collection_ui_test import package_server, answer_library_question
 from ui_driver import UiDriver
 out = root / 'backup/console-fixes/results'

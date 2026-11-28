@@ -18,7 +18,6 @@ from collection_ui_test import package_server, answer_library_question, answer_l
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--binary', type=Path, required=True)
-parser.add_argument('--inbe-source', type=Path, required=True)
 args = parser.parse_args()
 assert int(os.environ['DISPLAY'].split(':')[-1].split('.')[0]) >= 400
 assert os.environ['YUE_DESKTOP_RECOVERY'] == '0'
@@ -26,7 +25,6 @@ assets = root / 'build/android-assets'
 metadata = verify_assets({p.relative_to(assets).as_posix(): p.read_bytes() for p in assets.rglob('*') if p.is_file()} |
                          {'entity.zx': (root / 'build/entity.zx').read_bytes()})
 entries = {entry['expected_id']: entry for entry in metadata['children']}
-sys.path.insert(0, str(args.inbe_source / 'tests'))
 from ui_driver import UiDriver
 output = root / 'work/android-offline-ui-test'
 output.mkdir(parents=True, exist_ok=True)

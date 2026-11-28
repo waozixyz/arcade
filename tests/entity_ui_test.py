@@ -9,9 +9,8 @@ import tempfile
 from PIL import Image, ImageChops
 
 
-def arcade_profile(binary, inbe_source, root):
+def arcade_profile(binary, root):
     """Exercise the production Arcade entry without accounts or public services."""
-    sys.path.insert(0, str(inbe_source / 'tests'))
     from ui_driver import UiDriver
     out = root / 'backup/entity-ui-test'
     out.mkdir(parents=True, exist_ok=True)
@@ -133,18 +132,16 @@ def arcade_profile(binary, inbe_source, root):
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--binary', type=Path, required=True)
-parser.add_argument('--inbe-source', type=Path, required=True)
 parser.add_argument('--product', choices=('arcade', 'shovey'), default='shovey')
 args = parser.parse_args()
 assert int(os.environ['DISPLAY'].split(':')[-1].split('.')[0]) >= 400
 assert os.environ['YUE_DESKTOP_RECOVERY'] == '0'
 root = Path(__file__).resolve().parents[1]
 if args.product == 'arcade':
-    arcade_profile(args.binary, args.inbe_source, root)
+    arcade_profile(args.binary, root)
     sys.exit(0)
 out = root / 'work/entity-ui-test-shovey'
 out.mkdir(parents=True, exist_ok=True)
-sys.path.insert(0, str(args.inbe_source / 'tests'))
 from ui_driver import UiDriver
 with tempfile.TemporaryDirectory(dir=out) as temporary:
     data = Path(temporary)

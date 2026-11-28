@@ -14,9 +14,6 @@
 #import "kryon/geometry"
 #import "kryon/drawing_props"
 #import "kryon/control_props"
-Box :: #import "kryon/box";
-Text :: #import "kryon/text";
-Button :: #import "kryon/button";
 #import "kryon/hosted_values"
 #import "kryon/hosted_app"
 #import "kryon/widget_host"
@@ -57,13 +54,15 @@ Codec :: #import "apps/node_codec";
 #if #defined(ANDROID_BUILD) {
     #import "kryon/app_asset"
 }
-LoadingIndicator :: #import "kryon/loading_indicator";
 #import, file "collection_loading.zi";
 #import "apps/connection"
+ConnectionUi :: #import "apps/tsx/connection";
 #import "apps/remote_catalog"
 Labels :: #import "apps/words";
 #import "profile_palette"
 #import "apps/game_hud"
+GameHudUi :: #import "apps/tsx/game_hud";
+CollectionUi :: #import "collection_ui";
 collection_dew_text: [32]u8;
 
 using HostValueKind;
@@ -101,8 +100,10 @@ collection_pictures_missing: bool;
 collection_leave_to_library: bool;
 // Whether games download new levels when they come out: asked once on the
 // covers and passed to the games as arcade.updates. -1 unread, 0 off, 1 on,
-// 2 not answered yet.
+// 2 not answered yet. The covers' once-only question (collection_ui.tsx)
+// returns these answers for CollectionUpdatesSet.
 collection_updates: s32 = -1;
+#import "collection_updates";
 collection_notification_node: *AppNode;
 collection_notification_requested: bool;
 
@@ -838,36 +839,6 @@ CollectionUpdatesSet :: (on: bool) -> bool {
     return true
 }
 
-// Asked once over the covers, before a game opens; nothing behind it takes
-// input until it is answered.
-CollectionUpdatesQuestion :: (session: Session, viewport: Rectangle) {
-    question := "Download new levels when they come out?"
-    unused Box.Draw(session, Box.Props.{.key = cast(u64)49300, .bounds = viewport, .fill = Color.{0, 0, 0, 160}})
-    unused Button.Draw(session, Button.Props.{.key = cast(u64)49301, .id = 49301, .label = question,
-            .bounds = viewport, .invisible = true})
-    width := ifx viewport.width - 24.0 < 480.0 then viewport.width - 24.0 else 480.0
-    height: float32 = 200.0
-    x := viewport.x + (viewport.width - width) / 2.0
-    y := viewport.y + (viewport.height - height) / 2.0
-    unused Box.Draw(session, Box.Props.{.key = cast(u64)49302, .bounds = Rectangle.{x, y, width, height},
-            .fill = Color.{59, 64, 63, 255}, .border = Color.{93, 98, 97, 255}, .radius = 18.0})
-    Text.Draw(session, Text.Props.{.key = cast(u64)49303, .text = question, .size = 20, .wrap = Text.Wrap.TextWrapAuto,
-            .bounds = Rectangle.{x + 16.0, y + 16.0, width - 32.0, 60.0}})
-    Text.Draw(session, Text.Props.{.key = cast(u64)49304, .text = "You can change this anytime in a game's Help.", .size = 14,
-            .wrap = Text.Wrap.TextWrapAuto, .bounds = Rectangle.{x + 16.0, y + 80.0, width - 32.0, 44.0}})
-    button_width := (width - 48.0 - 12.0) / 2.0
-    if Button.Draw(session, Button.Props.{.key = cast(u64)49305, .id = 49305, .label = "Not now",
-            .bounds = Rectangle.{x + 24.0, y + 136.0, button_width, 44.0},
-            .tone = ButtonTone.ButtonToneNeutral, .emphasis = ButtonEmphasis.ButtonEmphasisSoft}) != 0 {
-        unused CollectionUpdatesSet(false)
-    }
-    if Button.Draw(session, Button.Props.{.key = cast(u64)49306, .id = 49306, .label = "Download",
-            .bounds = Rectangle.{x + 36.0 + button_width, y + 136.0, button_width, 44.0},
-            .tone = ButtonTone.ButtonToneAccent}) != 0 {
-        unused CollectionUpdatesSet(true)
-    }
-}
-
 CollectionFrame :: (session: Session, viewport: Rectangle, key: s32, modifiers: s32) -> bool {
     collection_toolbar_visible = true
     defer { CollectionToolbar(session, viewport) }
@@ -900,9 +871,8 @@ CollectionFrame :: (session: Session, viewport: Rectangle, key: s32, modifiers: 
     // The guest paints only its bounds below this host-owned bar. Paint an
     // opaque base before its controls and any translucent navigation surface.
     if top > 0 {
-        unused Box.Draw(session, Box.Props.{.key = cast(u64)49190,
-                .bounds = Rectangle.{viewport.x, viewport.y, viewport.width, cast(float32)top},
-                .fill = ColorFromPacked(ifx entity_shovey then ShoveyHostPalette().background else AppCoversPalette().background)})
+        unused CollectionUi.CollectionTopBar(session, viewport, cast(float32)top,
+            ColorFromPacked(ifx entity_shovey then ShoveyHostPalette().background else AppCoversPalette().background))
     }
     now := cast(float64)MonotonicMilliseconds() / 1000.0
     runtime.app.session = session
@@ -966,12 +936,8 @@ CollectionFrame :: (session: Session, viewport: Rectangle, key: s32, modifiers: 
         if CollectionNeedsCover(*collection_loading, collection_host.tree.active.slot,
             collection_host.tree.active.generation, pictures_ready) {
             collection_toolbar_visible = false
-            unused Box.Draw(session, Box.Props.{.key = cast(u64)49400, .bounds = viewport,
-                    .fill = ColorFromPacked(ifx entity_shovey then ShoveyHostPalette().background else AppCoversPalette().background)})
-            unused Button.Draw(session, Button.Props.{.key = cast(u64)49401, .id = 49401,
-                    .bounds = viewport, .invisible = true})
-            LoadingIndicator.Draw(session, LoadingIndicator.Props.{.key = cast(u64)49402,
-                    .bounds = viewport, .now = now, .scale = 1.5})
+            unused CollectionUi.CollectionLoadingCover(session, viewport,
+                ColorFromPacked(ifx entity_shovey then ShoveyHostPalette().background else AppCoversPalette().background), now)
             return true
         }
     } else if runtime.node.collection {
@@ -979,8 +945,10 @@ CollectionFrame :: (session: Session, viewport: Rectangle, key: s32, modifiers: 
     }
     if asking {
         unused WidgetPaletteUse(session, ifx entity_shovey then ShoveyHostPalette() else AppCoversPalette())
-        CollectionUpdatesQuestion(session, viewport)
+        choice := CollectionUi.CollectionUpdatesQuestion(session, viewport)
         unused WidgetPaletteRestore(session)
+        if choice == COLLECTION_UPDATES_DEFER { unused CollectionUpdatesSet(false) }
+        if choice == COLLECTION_UPDATES_DOWNLOAD { unused CollectionUpdatesSet(true) }
         return true
     }
     if nested && !covered {
@@ -988,11 +956,7 @@ CollectionFrame :: (session: Session, viewport: Rectangle, key: s32, modifiers: 
         BuilderPrint(*title_bytes, "%", TextUntilNul(runtime.node.entry.title[:]))
         title := BuilderFinish(title_bytes)
         if !VecPush(collection_frame_paths, title) { AppFileFree(title); return false }
-        unused Box.Draw(session, Box.Props.{.key = cast(u64)6, .bounds = Rectangle.{viewport.x, viewport.y, viewport.width, 56.0},
-                .fill = Color.{128, 140, 136, 40}})
-        Text.Draw(session, Text.Props.{.key = cast(u64)8,
-                .text = title, .size = 20,
-                .bounds = Rectangle.{viewport.x + 150.0, viewport.y + 12.0, viewport.width - 166.0, 36.0}})
+        unused CollectionUi.CollectionTitleBar(session, viewport, title)
     }
     return true
 }
@@ -1044,7 +1008,7 @@ CollectionToolbar :: (session: Session, viewport: Rectangle) {
     width := 144.0 + 10.0 * cast(float32)dew.count
     profile_path := CollectionProfileImage()
     dew_path := CollectionHudPath("dew.webp")
-    if AppGameHud(session, AppGameHudProps.{.key = cast(u64)49200,
+    if GameHudUi.AppGameHud(session, AppGameHudProps.{.key = cast(u64)49200,
             .bounds = Rectangle.{viewport.x + viewport.width - width - 12.0, viewport.y + 12.0, width, 56.0},
             .dew_text = dew, .profile_label = Labels.AppsLabel(TextUntilNul(collection_host.locale[:]), "profile"), .dew_label = "Dew",
             .profile_image = profile_path, .dew_image = dew_path}) != 0 { unused EntityShow() }
@@ -1211,19 +1175,15 @@ CollectionNodePump :: () {
 CollectionNodeScreen :: (session: Session, viewport: Rectangle) -> bool {
     if collection_node.files == null { return false }
     if collection_node_notice {
-        choice := AppConnectionNotice(session, viewport, TextUntilNul(collection_node_locale[:]),
+        choice := ConnectionUi.AppConnectionNotice(session, viewport, TextUntilNul(collection_node_locale[:]),
             collection_package_origin, cast(u64)49500)
         if choice != APP_CONNECTION_UNDECIDED { unused CollectionNodeChoose(choice) }
         return true
     }
     if collection_node_initial && collection_node.stage != 0 {
-        unused Box.Draw(session, Box.Props.{.key = cast(u64)49510, .bounds = viewport, .fill = Color.{17, 18, 35, 255}})
-        Text.Draw(session, Text.Props.{.key = cast(u64)49511, .text = Labels.AppsLabel(TextUntilNul(collection_node_locale[:]), "loading_library"),
-                .size = 20, .bounds = Rectangle.{viewport.x + 24.0, viewport.y + viewport.height / 2.0, viewport.width - 48.0, 64.0}})
-        if Button.Draw(session, Button.Props.{.key = cast(u64)49512, .id = 49512,
-                .label = Labels.AppsLabel(TextUntilNul(collection_node_locale[:]), "stay_offline"),
-                .bounds = Rectangle.{viewport.x + 24.0, viewport.y + viewport.height / 2.0 + 72.0, viewport.width - 48.0, 44.0},
-                .tone = ButtonTone.ButtonToneNeutral, .emphasis = ButtonEmphasis.ButtonEmphasisSoft}) != 0 {
+        if CollectionUi.CollectionNodeStartScreen(session, viewport,
+            Labels.AppsLabel(TextUntilNul(collection_node_locale[:]), "loading_library"),
+            Labels.AppsLabel(TextUntilNul(collection_node_locale[:]), "stay_offline")) {
             unused CollectionNodeChoose(APP_CONNECTION_OFFLINE)
         }
         return true

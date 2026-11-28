@@ -2,20 +2,20 @@
 name = "Arcade"
 entry = "src/desktop.zi"
 module_roots = ["src", "apps", "tests"]
-# Kryon's Android host draws the Frame in src/app.zi.
+# Kryon's Android host draws the TSX Frame in src/app.tsx.
 bridge_modules = ["app"]
 
 [toolchain]
-git = "https://github.com/ziranlang/ziran.git"
-ref = "d17c7aa1e093066ef03f307a45f6966dd9b29d4b"
+git = "https://git.waozi.xyz/ziranlang/ziran.git"
+ref = "bbaac5e493973e616e90f1f7ac84dfeb32134194"
 
 [install]
 bin = "arcade"
 
-# Android: Kryon's canonical host draws src/app.zi's Frame. The desktop
+# Android: Kryon's canonical host draws src/app.tsx's Frame. The desktop
 # build keeps its own entry, src/desktop.zi.
 [tool.kryon]
-entry = "src/app.zi"
+entry = "src/app.tsx"
 default_profile = "android"
 
 [tool.kryon.profiles.android]
@@ -28,43 +28,43 @@ min_sdk = "28"
 abis = "arm64-v8a,x86_64"
 
 [dependencies.kryon]
-git = "https://github.com/kryonlabs/kryon.git"
-ref = "1b290f19aa1a4069c908a4687f04458c58a2b658"
+# The publisher's verified Gitea origin carries the reviewed releases.
+git = "https://git.waozi.xyz/kryonlabs/kryon.git"
+ref = "f2156efb5b62e55e8514e235d60841088c7049b1"
 
 [dependencies.apps]
-git = "https://github.com/waozixyz/apps.git"
-# Use the shared controller reviewed with the supported collection host.
-ref = "7854da88e219f98264dc41f1e614e4c9d292dded"
+# The publisher's verified Gitea origin carries the reviewed releases.
+git = "https://git.waozi.xyz/waozi/apps.git"
+# The shared controller's TSX collection UI with its supported host.
+ref = "5c13e3ce058bfbac15d7cd87883444ca0b55ff3b"
 
 # Shovey's editions and editor are available as separate downloads.
 [dependencies.shovey]
-git = "https://github.com/waozixyz/shovey.git"
-ref = "5d93a77a67b5f1cb799ffb59684fdb143af50264"
-
-# Compatibility tooling runs Inner Breeze's host checks; releases check its publisher pins.
-[dependencies.inbe]
-git = "https://github.com/waozixyz/inbe.git"
-ref = "master"
+# The publisher's verified Gitea origin carries the reviewed milestone.
+git = "https://git.waozi.xyz/waozi/shovey.git"
+ref = "180c7bcfe65d7086e0b8d95461a70c5a121be8e8"
 
 [dependencies.entity]
-git = "https://github.com/waozixyz/entity.git"
-ref = "d9c0c38bf041e97959170c48d1fc408524445a34"
+# The publisher's verified Gitea origin carries the reviewed releases.
+git = "https://git.waozi.xyz/waozi/entity.git"
+ref = "17aba7043360465dff0a7f8b5964f561e5c563fe"
 
 [dependencies.mingcute]
 git = "https://github.com/kryonlabs/mingcute.git"
 ref = "master"
 
 [dependencies.wurm]
-git = "https://github.com/waozixyz/wurm.git"
-ref = "b28057676bc84827ecf6fdad7a739079b1ec5e76"
+git = "https://git.waozi.xyz/waozi/wurm.git"
+ref = "8b189849bec0ba5a6d132a7e938e5c18b85d7db2"
 
 [dependencies.game2d]
-git = "https://github.com/kryonlabs/game2d.git"
-ref = "5b8007aefac5518564c61aec7409d87d87e5c0ac"
+# The publisher's verified Gitea origin carries the reviewed releases.
+git = "https://git.waozi.xyz/kryonlabs/game2d.git"
+ref = "d096c45a7e15a2b2ba51e920a50de2157e12f0e9"
 
 [dependencies.choano]
-git = "https://github.com/waozixyz/choano.git"
-ref = "7d401707269642b50dd66987bed40273b936c02b"
+git = "https://git.waozi.xyz/waozi/choano.git"
+ref = "1aaebadc02315cdc92b9d78a61dbc41d66600c1c"
 
 # Library art can advance independently of the tested game payload.
 [dependencies.wurm_art]
@@ -72,17 +72,12 @@ git = "https://github.com/waozixyz/wurm.git"
 ref = "5e609079d1e91699a627b5d938d1fffa4a31ac07"
 source = true
 
-[dependencies.daochi_client]
-git = "https://github.com/ziranlang/daochi-client.git"
-ref = "970d5e44b1702158cb16469892da6ff50f142427"
+# The verified shared Mesh with the reviewed Apps and Entity generations.
+[dependencies.mesh_client]
+git = "https://git.waozi.xyz/ziranlang/mesh-client.git"
+ref = "57ea3dc3eb0065898e3e48e33f0105ec595db575"
 
 [dependencies.css]
-git = "https://github.com/kryonlabs/css.git"
-ref = "71a1b9f397a0941fc1bac58545f7fdb287c15c56"
-
-# Native hosts build with the liboqs Inner Breeze tests; its graph also
-# carries an older liboqs pin, so name this one directly.
-[dependencies.liboqs]
-git = "https://github.com/open-quantum-safe/liboqs.git"
-ref = "7bf154f197696f5bf04be2ea4c576db86bb6a238"
-source = true
+# The publisher's verified Gitea origin carries the reviewed releases.
+git = "https://git.waozi.xyz/kryonlabs/css.git"
+ref = "c65010b8342555912c82c06f01ff18bca62def89"

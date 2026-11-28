@@ -49,7 +49,6 @@ def wait_level_one(driver, classic_levels):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--binary', type=Path, required=True)
-    parser.add_argument('--inbe-source', type=Path, required=True)
     parser.add_argument('--classic-levels', type=int, help='Expected campaign length of an already built artifact')
     args = parser.parse_args()
     assert int(os.environ['DISPLAY'].split(':')[-1].split('.')[0]) >= 400
@@ -60,7 +59,6 @@ def main():
     shovey = Path(subprocess.check_output([str(root / 'scripts/ziran.sh'), 'pkg', 'path', 'shovey'], text=True).strip())
     classic_levels = args.classic_levels or len(json.loads((shovey / 'levels/approved.json').read_text())['levels'])
     output.mkdir(parents=True, exist_ok=True)
-    sys.path.insert(0, str(args.inbe_source / 'tests'))
     from ui_driver import UiDriver
     driver = UiDriver(output / 'driver')
 

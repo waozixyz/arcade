@@ -50,7 +50,6 @@ def wait_level_one(driver, classic_levels):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--program', type=Path, required=True, help='shovey.exe in the unpacked download')
-    parser.add_argument('--inbe-source', type=Path, required=True)
     args = parser.parse_args()
     assert int(os.environ['DISPLAY'].split(':')[-1].split('.')[0]) >= 400
     root = Path(__file__).resolve().parents[1]
@@ -59,7 +58,6 @@ def main():
     output.mkdir(parents=True)
     shovey = Path(subprocess.check_output([str(root / 'scripts/ziran.sh'), 'pkg', 'path', 'shovey'], text=True).strip())
     classic_levels = len(json.loads((shovey / 'levels/approved.json').read_text())['levels'])
-    sys.path.insert(0, str(args.inbe_source / 'tests'))
     from ui_driver import UiDriver
     driver = UiDriver(output / 'driver')
     environment = {**os.environ, 'WINEDEBUG': '-all', 'LANG': 'en_US.UTF-8'}

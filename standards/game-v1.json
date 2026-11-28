@@ -2,8 +2,8 @@
   "name": "kryon-node-app",
   "contract_version": 1,
   "module_api": 2,
-  "host_api": 43,
-  "oldest_host_api": 43,
+  "host_api": 50,
+  "oldest_host_api": 50,
   "identity": "Stable signed package ID; moving source must not rename installed games",
   "frames": {
     "matching": "Fields match by name",

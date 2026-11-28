@@ -9,11 +9,9 @@ import tempfile
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--binary', type=Path, action='append', required=True)
-parser.add_argument('--inbe-source', type=Path, required=True)
 args = parser.parse_args()
 assert int(os.environ['DISPLAY'].split(':')[-1].split('.')[0]) >= 400
 assert os.environ['YUE_DESKTOP_RECOVERY'] == '0'
-sys.path.insert(0, str(args.inbe_source / 'tests'))
 from ui_driver import UiDriver
 LEVEL_UPDATES = 'Download new levels when they come out?'
 

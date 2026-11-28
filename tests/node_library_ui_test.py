@@ -111,14 +111,13 @@ def with_catalog(payload, catalog):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--binary', type=Path, required=True)
-    parser.add_argument('--inbe-source', type=Path, required=True)
     parser.add_argument('--apps-source', type=Path, required=True)
     parser.add_argument('--live', action='store_true', help='Verify the real public node using a disposable profile')
     args = parser.parse_args()
     assert int(os.environ['DISPLAY'].split(':')[-1].split('.')[0]) >= 400
     assert os.environ['YUE_DESKTOP_RECOVERY'] == '0'
     subprocess.run(['git', 'check-ignore', 'work/node-library-ui/data'], cwd=ROOT, check=True)
-    sys.path[:0] = [str(args.inbe_source / 'tests'), str(args.apps_source / 'tests'), str(ROOT / 'scripts')]
+    sys.path[:0] = [str(args.apps_source / 'tests'), str(ROOT / 'scripts')]
     from ui_driver import UiDriver
     from remote_catalog_test import descriptor
     from android_catalog import catalog_assets

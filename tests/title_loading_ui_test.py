@@ -11,11 +11,9 @@ from PIL import Image
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--binary', type=Path, required=True)
-parser.add_argument('--driver-source', type=Path, required=True)
 args = parser.parse_args()
 assert int(os.environ['DISPLAY'].split(':')[-1].split('.')[0]) >= 400
 assert os.environ['YUE_DESKTOP_RECOVERY'] == '0'
-sys.path.insert(0, str(args.driver_source / 'tests'))
 from ui_driver import UiDriver
 
 root = Path(__file__).resolve().parents[1]
