@@ -20,7 +20,7 @@
     "crop_top": 0
   },
   "shovey-editor-landscape": {
-    "source_sha256": "c888111943c622ba5615ea94d1dbb5b8af658af9ad80473d7eb4d441ca933df3",
+    "source_sha256": "0b73967525a11264df3391d5a5e47231b61bf4c5a60c07f623018b450c73147c",
     "crop_top": 0
   },
   "shovey-editor-logo": {
@@ -28,7 +28,7 @@
     "crop_top": 0
   },
   "shovey-editor-portrait": {
-    "source_sha256": "31bfa6d9f24b38dc18c257854cca54108bb12782698525d0a00da09474458761",
+    "source_sha256": "851bebdf58394ddf4cb52f70c45eb915f2d737396a932495afeb0d01517ddbb0",
     "crop_top": 0
   },
   "shovey-editor-preview": {
@@ -36,7 +36,7 @@
     "crop_top": 0
   },
   "shovey-landscape": {
-    "source_sha256": "4cf897ba7cc21aa012f0c43fef1b497606c82549af2bdf4d4b44357c6578da86",
+    "source_sha256": "70248dce3d3ee4d3f0a09afd39bafd47531697b358f1c9a07fda47b5908daf52",
     "crop_top": 0
   },
   "shovey-logo": {
@@ -44,7 +44,7 @@
     "crop_top": 0
   },
   "shovey-portrait": {
-    "source_sha256": "177708ab90a776dc1a7b239a9610adcbebd4f97fb7f2b123b6fa3f353af80c82",
+    "source_sha256": "7f8cf47c034f9ac3be85b695879cc2f7cb2deb0189eaaab8677da213e6dd01cc",
     "crop_top": 0
   },
   "shovey-preview": {
