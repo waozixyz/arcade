@@ -56,7 +56,9 @@ def main():
                         '-DCMAKE_BUILD_TYPE=MinSizeRel', '-DBUILD_SHARED_LIBS=OFF',
                         '-DOQS_BUILD_ONLY_LIB=ON', '-DOQS_USE_OPENSSL=OFF', '-DOQS_DIST_BUILD=OFF',
                         '-DOQS_OPT_TARGET=generic', '-DOQS_MINIMAL_BUILD=SIG_ml_dsa_44;KEM_ml_kem_768'], check=True)
-        subprocess.run(['cmake', '--build', str(oqs), '--target', 'oqs', '-j2'], check=True)
+        build_env = os.environ.copy()
+        build_env.setdefault('CMAKE_BUILD_PARALLEL_LEVEL', '2')
+        subprocess.run(['cmake', '--build', str(oqs), '--target', 'oqs'], env=build_env, check=True)
     temporary = output.with_suffix('.new')
     output.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run([os.environ.get('CC', 'cc'), '-std=c11', '-O2', '-ffunction-sections',
