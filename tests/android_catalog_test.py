@@ -108,10 +108,24 @@ class AndroidCatalogTests(unittest.TestCase):
     def test_reject_legacy_or_malformed_container(self):
         valid = asset_bundle({'assets/apps/catalog.json': b'{}'})
         for offset, format, value in ((4, '<I', 26), (4, '<I', 27), (4, '<I', 28), (40, '<Q', len(valid) + 1),
-                                     (72, '<Q', len(valid) + 1), (96, '<I', 1), (152, '<I', 3)):
+                                     (4, '<I', 29), (72, '<Q', len(valid) + 1), (96, '<I', 1),
+                                     (152, '<I', 3)):
             payload = bytearray(valid)
             struct.pack_into(format, payload, offset, value)
             with self.subTest(offset=offset, value=value), self.assertRaises(AssertionError):
+                android_catalog.bundle_assets(payload, 256 * 1024)
+
+    def test_module_linkage_container(self):
+        assets = {'assets/apps/catalog.json': b'{}'}
+        android_catalog.bundle_assets(asset_bundle(assets, module_linkage=True), 256 * 1024)
+        for mutation, offset, format, value in (('features without linkage', 16, '<Q', 1),
+                                               ('linkage without portable LIR', 16, '<Q', 2),
+                                               ('interface section replaced', 192, '<I', 0x80000004),
+                                               ('linkage section disabled', 164, '<I', 0),
+                                               ('linkage section misaligned', 184, '<I', 4)):
+            payload = bytearray(asset_bundle(assets, module_linkage=True))
+            struct.pack_into(format, payload, offset, value)
+            with self.subTest(mutation=mutation), self.assertRaises(AssertionError):
                 android_catalog.bundle_assets(payload, 256 * 1024)
 
     def test_reject_packed_policy(self):

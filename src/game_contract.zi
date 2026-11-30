@@ -2,7 +2,7 @@
 // GAME_HOST_API is the newest host interface Arcade's players run; a game
 // that declares a newer one is refused. scripts/check-games.py fails while it
 // differs from the standard and the ledger.
-// API50 gates the current ZX29 executable format as well as the host calls.
+// API50 gates the current ZX30 executable format as well as the host calls.
 GAME_CONTRACT_VERSION :: 1
 GAME_OLDEST_HOST_API :: 50
 GAME_HOST_API :: 50

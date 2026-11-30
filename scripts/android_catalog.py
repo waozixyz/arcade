@@ -44,17 +44,22 @@ def bundle_assets(payload, limit):
     # The catalog is tiny. Reject packed collections before allocating/reading
     # their contents, then inspect every actual asset rather than path strings
     # in the JSON (which intentionally names remote game and art resources).
+    # The container is the SDK's ZX 30 executable: versions 26 and 27 are
+    # refused by name and older drafts fail the version check.
     assert len(payload) <= limit, 'Bundle exceeds its asset policy budget'
     assert len(payload) >= 64, 'Truncated bundle'
     magic, version, header_size, entry_size, required, optional, count, flags, total, directory, algorithm, reserved = struct.unpack_from('<4I2Q2I2Q2I', payload)
-    assert magic == 0x585a and version == 29, 'Unsupported catalog bundle'
+    assert magic == 0x585a and version == 30, 'Unsupported catalog bundle'
     assert (header_size, entry_size, directory, algorithm, reserved) == (64, 32, 64, 1, 0), 'Invalid bundle header'
-    assert required == 1 and flags == 0, 'Unsupported bundle features'
+    # Portable LIR is always required; a multi-file app adds module linkage.
+    assert required in (1, 3), 'Unsupported bundle features'
+    assert flags == 0, 'Unsupported bundle flags'
     assert total == len(payload) and 3 <= count <= 1024, 'Invalid bundle size'
     expected = 64 + count * 32
     assert expected <= len(payload), 'Truncated section directory'
     sections = {}
     previous = 0
+    linkage = required == 3
     for index in range(count):
         kind, section_flags, offset, size, alignment, section_reserved = struct.unpack_from('<2I2Q2I', payload, 64 + index * 32)
         assert kind > previous, 'Duplicate or unordered bundle section'
@@ -66,16 +71,22 @@ def bundle_assets(payload, limit):
         assert not any(payload[expected:offset]), 'Invalid section padding'
         if kind in (1, 2, 3):
             assert section_flags == 1, 'Missing required section flag'
+        elif kind == 5:
+            # One required, 8-aligned linkage section carries a multi-file
+            # app's modules beside its non-empty interface section.
+            assert linkage and section_flags == 1 and size > 0 and alignment == 8, 'Invalid module linkage section'
         else:
             assert section_flags == 0, 'Unknown required section'
         sections[kind] = payload[offset:offset + size]
         expected = offset + size
     assert expected == len(payload) and {1, 2, 3} <= sections.keys(), 'Missing or trailing bundle section'
+    if linkage:
+        assert sections.get(5) and sections.get(0x80000003), 'Module linkage needs its interface section'
     manifest = sections[1]
     assert len(manifest) == 128 and sections[2], 'Invalid bundle manifest'
-    schema, lir, entry, capabilities, variants, asset_count, proof, manifest_reserved = struct.unpack_from('<8I', manifest)
+    schema, lir, entry, capabilities, assembly_required, asset_count, proof, manifest_reserved = struct.unpack_from('<8I', manifest)
     assert schema == 1 and lir == 3 and entry < 2**31 and capabilities <= 4096, 'Unsupported bundle manifest'
-    assert variants == proof == manifest_reserved == 0, 'Unsupported bundle manifest'
+    assert proof == manifest_reserved == 0 and assembly_required < 2**31, 'Unsupported bundle manifest'
     stream = io.BytesIO(sections[3])
     def take(size):
         assert 0 <= size <= len(sections[3]), 'Invalid bundle field'
