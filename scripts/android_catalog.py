@@ -10,6 +10,9 @@ from node_config import node_source
 from hud_assets import HUD_PATHS, hud_asset_hashes
 
 ROOT = Path(__file__).resolve().parents[1]
+ZX_MAGIC = 0x585A
+ZX_VERSION = 30
+ZX_HEADER = struct.pack('<2I', ZX_MAGIC, ZX_VERSION)
 ESSENTIALS = {'arcade.zx', 'arcade.json', 'apps.zx', 'entity.zx', 'kryon-font.ttf'}
 
 
@@ -49,7 +52,7 @@ def bundle_assets(payload, limit):
     assert len(payload) <= limit, 'Bundle exceeds its asset policy budget'
     assert len(payload) >= 64, 'Truncated bundle'
     magic, version, header_size, entry_size, required, optional, count, flags, total, directory, algorithm, reserved = struct.unpack_from('<4I2Q2I2Q2I', payload)
-    assert magic == 0x585a and version == 30, 'Unsupported catalog bundle'
+    assert (magic, version) == (ZX_MAGIC, ZX_VERSION), 'Unsupported catalog bundle'
     assert (header_size, entry_size, directory, algorithm, reserved) == (64, 32, 64, 1, 0), 'Invalid bundle header'
     # Portable LIR is always required; a multi-file app adds module linkage.
     assert required in (1, 3), 'Unsupported bundle features'

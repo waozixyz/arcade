@@ -30,7 +30,7 @@ import subprocess
 import sys
 import tarfile
 
-from android_catalog import bundle_assets as executable_assets
+from android_catalog import ZX_HEADER, bundle_assets as executable_assets
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,7 +43,7 @@ COVER_QUALITY = 80
 
 def bundle_assets(data):
     """Read embedded assets from published and current Arcade bundles."""
-    if data[:8] == b'ZX\0\0\x1d\0\0\0':
+    if data.startswith(ZX_HEADER):
         try:
             return executable_assets(data, ART_LIMIT)
         except AssertionError as error:

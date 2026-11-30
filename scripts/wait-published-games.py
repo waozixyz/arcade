@@ -17,7 +17,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from android_catalog import bundle_assets as executable_assets
+from android_catalog import ZX_HEADER, bundle_assets as executable_assets
 
 
 API_ROOT = "https://api.waozi.xyz"
@@ -76,7 +76,7 @@ class Reader:
 def catalog_from_bundle(path):
     with Reader(path) as reader:
         header = reader.take(8)
-        if header == b"ZX\0\0\x1d\0\0\0":
+        if header == ZX_HEADER:
             try:
                 assets = executable_assets(header + reader.take(reader.remaining), BUNDLE_LIMIT)
             except AssertionError as error:
