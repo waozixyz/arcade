@@ -1,6 +1,0 @@
-// The covers' once-only download question's answers (collection_ui.tsx).
-// They live in their own module so the native host and the TSX question can
-// share them without importing each other's frames.
-COLLECTION_UPDATES_UNDECIDED :: 0;
-COLLECTION_UPDATES_DEFER :: 1;
-COLLECTION_UPDATES_DOWNLOAD :: 2;

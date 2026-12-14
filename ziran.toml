@@ -1,87 +1,29 @@
 [package]
 name = "Arcade"
-entry = "src/desktop.zi"
-module_roots = ["src", "apps", "apps/chess", "tests"]
-# Kryon's Android host draws the TSX Frame in src/app.tsx.
-bridge_modules = ["app"]
+entry = "main.lua"
 
-[toolchain]
-git = "https://git.waozi.xyz/ziranlang/ziran.git"
-ref = "52aa406339da1e6d3c064d785f266dc87bdfd57d"
+[entries]
+arcade = "main.lua"
 
-[install]
-bin = "arcade"
+[dependencies]
+"ziran/love" = "latest"
+"ziran/embedded-app" = "latest"
+"ziran/host" = "latest"
+"ziran/mesh" = "latest"
+"ziran/ed25519" = "latest"
+"ziran/http" = "latest"
+"ziran/json" = "latest"
+"ziran/bytes" = "latest"
+"ziran/text" = "latest"
+"ziran/crypto" = "latest"
+"ziran/files" = "febbca84de2feeda417b169d96f1ecdae6fd8d76"
+"ziran/mldsa44" = "latest"
+"ziran/private-storage" = "latest"
+"ziran/storage" = "latest"
+"ziran/time" = "latest"
+"ziran/process" = "latest"
+"ziran/zip" = "b8220c639266f6d0df485aa1b5f9f14aeb06c5b3"
+"waozi/entity" = "latest"
 
-# Android: Kryon's canonical host draws src/app.tsx's Frame. The desktop
-# build keeps its own entry, src/desktop.zi.
-[tool.kryon]
-entry = "src/app.tsx"
-default_profile = "android"
-
-[tool.kryon.profiles.android]
-backend = "android"
-
-[tool.kryon.android]
-package = "xyz.waozi.arcade"
-activity = "ArcadeActivity"
-min_sdk = "28"
-abis = "arm64-v8a,x86_64"
-
-[dependencies.kryon]
-# The publisher's verified Gitea origin carries the reviewed releases.
-git = "https://git.waozi.xyz/kryonlabs/kryon.git"
-ref = "5a08a3141c72cc419c0a4ff87c878ffac077071e"
-
-[dependencies.apps]
-# The publisher's verified Gitea origin carries the reviewed releases.
-git = "https://git.waozi.xyz/waozi/apps.git"
-# The shared controller's TSX collection UI with its supported host.
-ref = "27a6d2fdda22ba4866fe8d6eee7a4eb808fc525c"
-
-# Shovey's editions and editor are available as separate downloads.
-[dependencies.shovey]
-# The publisher's verified Gitea origin carries the reviewed milestone.
-git = "https://git.waozi.xyz/waozi/shovey.git"
-ref = "21e2305b2a630300cce39fb02a493b9e6fd28f73"
-
-[dependencies.entity]
-# The publisher's verified Gitea origin carries the reviewed releases.
-git = "https://git.waozi.xyz/waozi/entity.git"
-ref = "ec4918db6c3d46d934cb693e33a8129c80e5103b"
-
-[dependencies.mingcute]
-git = "https://github.com/kryonlabs/mingcute.git"
-ref = "master"
-
-# Arcade reads the manifests and art; the game owner provides the ZX exports.
-[dependencies.wurm]
-git = "https://git.waozi.xyz/waozi/wurm.git"
-ref = "155cb8aa6683f0bff3b059eccaef9df8c597125a"
-source = true
-
-[dependencies.game2d]
-# The publisher's verified Gitea origin carries the reviewed releases.
-git = "https://git.waozi.xyz/kryonlabs/game2d.git"
-ref = "c75190e4dc7d596be5a78f2f53793d77ebb00b10"
-
-# The collection imports Choano's game-owned ZX and reads its declared art.
-[dependencies.choano]
-git = "https://git.waozi.xyz/waozi/choano.git"
-ref = "ec818dd0309d127fd1adbcafbd2f3f47a33f176b"
-source = true
-
-# Library art can advance independently of the tested game payload.
-[dependencies.wurm_art]
-git = "https://github.com/waozixyz/wurm.git"
-ref = "5e609079d1e91699a627b5d938d1fffa4a31ac07"
-source = true
-
-# The verified shared Mesh with the reviewed Apps and Entity generations.
-[dependencies.mesh_client]
-git = "https://git.waozi.xyz/ziranlang/mesh-client.git"
-ref = "90bc9108e4f73d39c4af25f3e8ec681d06a56163"
-
-[dependencies.css]
-# The publisher's verified Gitea origin carries the reviewed releases.
-git = "https://git.waozi.xyz/kryonlabs/css.git"
-ref = "fa1ff8342915530d4f899c4fcf3cc724137fa9d8"
+[entries.android]
+alarms = "ziran/host/alarms/service.json"

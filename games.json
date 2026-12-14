@@ -4,6 +4,10 @@
     "wurm",
     "choano"
   ],
+  "editors": {
+    "shovey": "shovey-editor",
+    "wurm": "wurm-editor"
+  },
   "artwork": {
     "wurm": "wurm_art"
   }

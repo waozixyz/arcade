@@ -1,0 +1,78 @@
+-- Use an isolated node and a disposable publisher. Production always imports
+-- its signer from packaging/node.json, never from a response or environment.
+local catalog = require("../src/catalog.ts")
+local library = require("../src/packages")
+local host = require("../src/host")
+local scenario
+
+function love.conf(conf)
+  conf.identity = "arcade-package-test"
+  conf.window.width, conf.window.height = 360, 600
+end
+
+local function finish(game)
+  while game.pending or game.transfer or library.request do coroutine.yield() end
+end
+
+local function exercise()
+  assert(os.getenv("ARCADE_PACKAGE_ORIGIN"):match("^http://127%.0%.0%.1:"))
+  local signed = assert(os.getenv("ARCADE_TEST_DOCUMENT"))
+  assert(not catalog.signedLibrary(signed), "Production accepted a test signer")
+  catalog.node.public_key = assert(os.getenv("ARCADE_TEST_PUBLIC"))
+  assert(catalog.signedLibrary(signed), "Signed release rejected")
+  local modified = signed:gsub("xyz.waozi.wurm", "xyz.waozi.choano")
+  assert(not catalog.signedLibrary(modified), "Incorrect signature accepted")
+  library.load()
+  local game = library.games[2]
+  assert(game.name == "wurm" and game.editor.name == "wurm-editor")
+  if not os.getenv("ARCADE_TEST_RESTART") then
+    assert(not library.connection and library.connect(false))
+    library.download(game)
+    assert(game.error == "offline_library" and not game.transfer)
+    assert(library.connect(true))
+    library.download(game)
+    assert(game.pending)
+    finish(game)
+    assert(not library.failed, "Signed catalog request failed")
+    assert(game.image, "Missing dependency")
+    assert(game.error == "download_failed", "Damaged response not rejected")
+    assert(not game.file and love.filesystem.read("node/current.json") == signed)
+    library.download(game)
+    local transfer = assert(game.transfer)
+    library.download(game)
+    assert(game.transfer == transfer, "Duplicate transfer")
+    finish(game)
+    assert(game.file and not game.error, "Retry failed")
+    assert(library.connect(false))
+    library.close()
+    love.event.quit()
+    return
+  end
+  assert(library.connection == "offline" and game.file, "Download unavailable after restart")
+  local image = assert(library.read(game))
+  assert(not host.open(library.games[3], image), "Guest identity mismatch accepted")
+  assert(host.open(game, image), "Valid fixture not opened")
+  assert(love.filesystem.read("games/" .. game.id .. "/records/campaign") == "original", "Import failed")
+  host.draw({ x = 0, y = 48, width = 360, height = 552 }, 0.03, "en")
+  assert(host.started, "Frame failed")
+  assert(host.close(), "Guest save failed")
+  assert(library.remove(game) and not game.file, "Could not remove guest")
+  local record = "games/" .. game.id .. "/records/campaign"
+  assert(love.filesystem.read(record) == "continued", "Removing game erased progress")
+  library.close()
+  print("Arcade signed catalog, offline restart, corrupt download, retry, identity, save and removal passed")
+  love.event.quit()
+end
+
+function love.load()
+  scenario = coroutine.create(exercise)
+end
+
+function love.draw()
+  library.update(love.timer.getTime())
+  local ok, message = coroutine.resume(scenario)
+  if not ok then
+    print(message)
+    os.exit(1)
+  end
+end

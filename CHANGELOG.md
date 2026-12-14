@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Move the Arcade console to Ziran, keeping the painted covers, game IDs and private saves.
+- Bundle the Shovey player and editor. Check downloadable game images against the signed catalog.
+
+## Previous SDK (unreleased)
+
 - Author Arcade's collection, profile and startup UI in maintained Kryon TSX components.
 
 - Download standalone Wurm from its own releases; Arcade keeps its catalog and game archive.
