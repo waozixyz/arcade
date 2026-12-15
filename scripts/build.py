@@ -15,7 +15,7 @@ from zipfile import ZipFile, ZIP_STORED
 from node_config import node_source
 
 ROOT = Path(__file__).resolve().parents[1]
-SDK = ROOT.parents[2]
+SDK = ROOT.parents[1] / "ziran"
 SHOVEY = ROOT.parent / "shovey"
 OUT = ROOT / "build"
 GUESTS = {"shovey": "player", "shovey-editor": "editor"}
@@ -31,7 +31,7 @@ def link():
     packages = json.loads((ROOT / "ziran.lock").read_text())["packages"]
     for package in packages:
         owner, name = package.split("/")
-        source = SDK / "modules" / name if owner == "ziran" else SDK / "apps" / package
+        source = SDK / "modules" / name if owner == "ziran" else SDK.parent / package
         run("link", package, source)
 
 
@@ -118,7 +118,7 @@ def build(target):
                                ZIRAN_ANDROID_TARGET_SDK="36",
                                ZIRAN_ANDROID_VERSION_CODE=(packaging / "version-code").read_text().strip(),
                                ZIRAN_ANDROID_VERSION_NAME=(ROOT / "VERSION").read_text().strip())
-            subprocess.run(["sh", "android/build.sh", "build", "apps/waozi/arcade/main.lua"],
+            subprocess.run(["sh", "android/build.sh", "build", "../waozi/arcade/main.lua"],
                            cwd=SDK, env=environment, check=True)
         elif target == "web":
             site = Path(temporary) / "site"

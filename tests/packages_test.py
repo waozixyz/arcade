@@ -13,7 +13,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 
 ROOT = Path(__file__).resolve().parents[1]
-ZIRAN = ROOT.parents[2] / 'ziran'
+ZIRAN = ROOT.parents[1] / 'ziran/ziran'
 assert int(os.environ['DISPLAY'].split(':')[-1].split('.')[0]) >= 400
 assert os.environ['HARMONY_DESKTOP_RECOVERY'] == '0'
 assert 'WAYLAND_DISPLAY' not in os.environ

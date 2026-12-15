@@ -10,12 +10,12 @@ publishers. Chess remains disabled in `apps.json`.
 
 Arcade uses the adjacent Entity and Shovey checkouts and the root `./ziran`.
 Shovey must have its dependencies installed and its public guest resources
-prepared by `apps/waozi/shovey/scripts/prepare-guest-resources.py`. The expected
+prepared by `../waozi/shovey/scripts/prepare-guest-resources.py`. The expected
 resource table is `../shovey/build/game-generated/public/resources.ts`.
 Arcade reads Shovey's player and editor entries without modifying that checkout.
 
 ```sh
-cd apps/waozi/arcade
+cd ../waozi/arcade
 make setup
 make check
 make native
@@ -25,7 +25,7 @@ make native
 `make setup` restores `ziran.lock`, links every locked package to its source
 in this checkout and builds both ZX03 guests. Run `make link` to refresh the
 source links in an existing checkout. After updating Shovey, run `make games`
-before `../../../ziran run main.lua`. The build verifies each image header and
+before `../../ziran/ziran run main.lua`. The build verifies each image header and
 records its version, size and SHA-256 digest in `build/bundled.json`. Packaging
 targets rebuild the guests automatically.
 

@@ -189,7 +189,7 @@ with tempfile.TemporaryDirectory() as folder:
                        XDG_CACHE_HOME=folder, ARCADE_DATA=folder, ENTITY_DATA=folder,
                        LANG='en_US.UTF-8', LIBGL_ALWAYS_SOFTWARE='1')
     if args.vm:
-        command = [str(ROOT.parents[2] / 'ziran'), 'run', 'main.lua']
+        command = [str(ROOT.parents[1] / 'ziran/ziran'), 'run', 'main.lua']
         environment['HOME'] = str(Path.home())
         environment['XDG_CACHE_HOME'] = os.environ.get('XDG_CACHE_HOME', str(Path.home() / '.cache'))
     else:

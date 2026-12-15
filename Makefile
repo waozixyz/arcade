@@ -1,4 +1,4 @@
-SDK := $(abspath ../../..)
+SDK := $(abspath ../../ziran)
 ZIRAN := $(SDK)/ziran
 
 .PHONY: native setup link check image games android web windows test test-packages test-vm test-web test-android
