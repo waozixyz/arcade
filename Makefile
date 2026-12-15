@@ -1,26 +1,18 @@
 SDK := $(abspath ../../..)
 ZIRAN := $(SDK)/ziran
-PROVIDERS := love embedded-app host http storage files private-storage process time mesh crypto mldsa44 zip
-PROVIDERS += theme mui argon2id clipboard audio math i18n
 
 .PHONY: native setup link check image games android web windows test test-packages test-vm test-web test-android
 
 PRIVATE := env -u DISPLAY -u WAYLAND_DISPLAY -u XAUTHORITY -u DBUS_SESSION_BUS_ADDRESS \
 	HARMONY_DESKTOP_RECOVERY=0 xvfb-run -a -n 440 -s '-screen 0 1280x960x24'
 
-native image games android web windows:
+native image games android web windows link:
 	python3 scripts/build.py $@
 
 setup:
 	$(ZIRAN) install
 	$(MAKE) link
 	$(MAKE) games
-
-link:
-	set -e; for provider in $(PROVIDERS); do \
-		$(ZIRAN) link ziran/$$provider "$(SDK)/modules/$$provider"; \
-	done
-	$(ZIRAN) link waozi/entity "$(SDK)/apps/waozi/entity"
 
 check:
 	python3 scripts/build.py games

@@ -14,6 +14,17 @@ local function finish(game)
   while game.pending or game.transfer or library.request do coroutine.yield() end
 end
 
+-- Match the length and digest of each invalid image so the header alone
+-- determines whether the cache entry is accepted.
+local function rejectImage(bytes)
+  local path = "resources/downloads/header-test.zx"
+  assert(love.filesystem.write(path, bytes))
+  local digest = love.data.encode("string", "hex", love.data.hash("sha256", bytes))
+  local game = { file = path, installed = { size = #bytes, sha256 = digest } }
+  assert(not library.read(game) and game.error == "download_failed", "Invalid ZX header accepted")
+  assert(love.filesystem.remove(path))
+end
+
 local function exercise()
   assert(os.getenv("ARCADE_PACKAGE_ORIGIN"):match("^http://127%.0%.0%.1:"))
   local signed = assert(os.getenv("ARCADE_TEST_DOCUMENT"))
@@ -50,6 +61,11 @@ local function exercise()
   end
   assert(library.connection == "offline" and game.file, "Download unavailable after restart")
   local image = assert(library.read(game))
+  rejectImage(image:sub(1, 15))
+  for _, offset in ipairs({ 4, 5, 9, 13 }) do
+    local changed = string.char((image:byte(offset) + 1) % 256)
+    rejectImage(image:sub(1, offset - 1) .. changed .. image:sub(offset + 1))
+  end
   assert(not host.open(library.games[3], image), "Guest identity mismatch accepted")
   assert(host.open(game, image), "Valid fixture not opened")
   assert(love.filesystem.read("games/" .. game.id .. "/records/campaign") == "original", "Import failed")
@@ -60,7 +76,7 @@ local function exercise()
   local record = "games/" .. game.id .. "/records/campaign"
   assert(love.filesystem.read(record) == "continued", "Removing game erased progress")
   library.close()
-  print("Arcade signed catalog, offline restart, corrupt download, retry, identity, save and removal passed")
+  print("Arcade ZX03 headers, signed catalog, offline restart, corrupt download, retry, identity, save and removal passed")
   love.event.quit()
 end
 

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Build and load only ZX03 games. Verify each image header, size and SHA-256 digest before opening it.
 - Move the Arcade console to Ziran, keeping the painted covers, game IDs and private saves.
 - Bundle the Shovey player and editor. Check downloadable game images against the signed catalog.
 
@@ -14,12 +15,11 @@
 - Open the full Arcade catalog in Breeze and keep Choano progress available in the hosted game.
 
 - Build maintained TSX components on the locked Ziran and Kryon graph. Game
-  exports are read as one-format ZX 29 through `build/zx-metadata`, which
-  verifies a bundle without running it. Add-ons carry their game's code, so
-  collections no longer mark `shared_code` and `apps.json` no longer accepts
-  `shared_code` or `library_entries`. The unused game module-path helper is
-  removed, and the Profile bundle comes from Entity's own `native-profile`
-  artifact.
+  exports are checked by `build/zx-metadata` without running the bundle.
+  Add-ons carry their game's code, so collections no longer mark `shared_code`
+  and `apps.json` no longer accepts `shared_code` or `library_entries`.
+  The unused game module-path helper is removed, and the Profile bundle
+  comes from Entity's own `native-profile` artifact.
 
 - `arcade --check` opens the collection beside the binary without a window.
   `make`, `make test` and the install run it, so a binary is never left next

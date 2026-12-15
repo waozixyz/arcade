@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -24,6 +25,25 @@ def run(*arguments):
     subprocess.run([str(SDK / "ziran"), *map(str, arguments)], cwd=ROOT, check=True)
 
 
+def link():
+    # Transitive packages also supply code. Compile the entire locked graph
+    # from this checkout, including dependencies without a host provider.
+    packages = json.loads((ROOT / "ziran.lock").read_text())["packages"]
+    for package in packages:
+        owner, name = package.split("/")
+        source = SDK / "modules" / name if owner == "ziran" else SDK / "apps" / package
+        run("link", package, source)
+
+
+def build_image(entry, output):
+    run("build", entry, "-o", output)
+    output.with_suffix(".zx.d.ts").unlink(missing_ok=True)
+    size = output.stat().st_size
+    with output.open("rb") as source:
+        if source.read(16) != struct.pack("<4sIII", b"ZX03", 3, size, 0):
+            raise ValueError(f"Invalid ZX03 header in {output}")
+
+
 def guests():
     node_source(ROOT)
     if not (SHOVEY / "build/game-generated/public/resources.ts").is_file():
@@ -33,12 +53,8 @@ def guests():
     versions = json.loads((ROOT / "apps/versions.json").read_text())["node_apps"]
     for name, entry in GUESTS.items():
         output = OUT / (name + ".zx")
-        run("build", SHOVEY / "src" / entry / "guest.tsx", "-o", output)
-        output.with_suffix(".zx.d.ts").unlink(missing_ok=True)
+        build_image(SHOVEY / "src" / entry / "guest.tsx", output)
         with output.open("rb") as source:
-            if source.read(4) != b"ZX02":
-                raise ValueError("Expected a current ZX guest")
-            source.seek(0)
             digest = hashlib.file_digest(source, "sha256").hexdigest()
         images[name] = {"size": output.stat().st_size, "sha256": digest,
                         "version": versions[name]["version"]}
@@ -75,7 +91,7 @@ def desktop(image, target):
 def build(target):
     guests()
     image = OUT / "arcade.zx"
-    run("build", "main.lua", "-o", image)
+    build_image("main.lua", image)
     if target == "image":
         return
     if target in ("native", "windows"):
@@ -123,9 +139,11 @@ def build(target):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("target", choices=("games", "native", "image", "windows", "android", "web"))
+    parser.add_argument("target", choices=("link", "games", "native", "image", "windows", "android", "web"))
     choice = parser.parse_args().target
-    if choice == "games":
+    if choice == "link":
+        link()
+    elif choice == "games":
         guests()
     else:
         build(choice)

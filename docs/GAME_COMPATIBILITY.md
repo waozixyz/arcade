@@ -3,7 +3,8 @@
 `games.json` controls shelf order and editor associations. `apps/versions.json`
 preserves the published IDs, versions and release floor. Shovey's public player
 and editor export the hosted interface used by `game/player_guest.ts` in the
-adjacent game repository. Arcade builds both from the same source tree.
+adjacent game repository. Arcade builds both as ZX03 images from the same
+source tree.
 
 | Library ID | Embedded ID | Adapter |
 | --- | --- | --- |
@@ -16,15 +17,22 @@ adjacent game repository. Arcade builds both from the same source tree.
 ## Signed packages
 
 The `inbe.arcade` catalog comes from `/api/v2/packages/inbe.arcade/latest` on
-the origin in `packaging/node.json`. An origin override for testing does not
-change the pinned public key. `src/catalog.ts` uses the Mesh v2 release parser
+the origin in `packaging/node.json`. Arcade requests `format=zx&zx=3`
+along with the host and module APIs. An origin override for testing leaves
+the pinned public key unchanged. `src/catalog.ts` uses the Mesh v2 release parser
 and Ed25519 verification. The signed release must use `kryon-app-v1`, host API
 1, module API 2, data schema 0, the configured key ID and a sequence above the
 published floor. Arcade rejects unknown dependency IDs and older sequences.
 Each dependency names a version, byte length and SHA-256 digest. Serve its
-ZX02 image at `/api/v2/packages/inbe.arcade/<sha256>.zx`. Both downloaded and
-bundled bytes are checked before opening. The native package version and
-catalog sequence are independent.
+ZX03 image at `/api/v2/packages/inbe.arcade/<sha256>.zx`. The native package
+version and catalog sequence are independent.
+
+Arcade checks the 16-byte header when downloading a game and before opening
+any cached or bundled image. The four bytes `ZX03` precede three little-endian
+32-bit integers giving revision `3`, the full image byte count and zero required
+feature bits. The size and SHA-256 digest must also match the signed catalog
+or the bundled record. The embedded host validates the image graph before
+initializing the game.
 
 ## Hosted views
 

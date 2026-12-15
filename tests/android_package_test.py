@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import struct
 import subprocess
 from zipfile import ZipFile
 
@@ -31,12 +32,16 @@ with ZipFile(APK) as archive:
     assert any(name.endswith('/libziran.so') for name in archive.namelist())
     assert 'res/mipmap-anydpi-v26/ic_launcher.xml' in archive.namelist()
     assert any('mipmap-xxxhdpi' in name and name.endswith('/ic_launcher.png') for name in archive.namelist())
-    with archive.open('assets/app.zx') as image:
-        assert image.read(4) == b'ZX02'
+    versions = json.loads((ROOT / 'apps/versions.json').read_text())['node_apps']
     bundled = json.loads((ROOT / 'build/bundled.json').read_text())
-    for name in ('shovey', 'shovey-editor'):
-        path = 'assets/build/' + name + '.zx'
-        assert archive.getinfo(path).file_size == bundled[name]['size']
-        with archive.open(path) as guest:
-            assert hashlib.file_digest(guest, 'sha256').hexdigest() == bundled[name]['sha256']
-print(f'Arcade {version} ({code}) APK signature, launcher, icons and guest digests passed')
+    for name in ('app', 'shovey', 'shovey-editor'):
+        path = 'assets/app.zx' if name == 'app' else f'assets/build/{name}.zx'
+        size = archive.getinfo(path).file_size
+        with archive.open(path) as image:
+            assert image.read(16) == struct.pack('<4sIII', b'ZX03', 3, size, 0), path
+        if name != 'app':
+            assert size == bundled[name]['size']
+            assert bundled[name]['version'] == versions[name]['version']
+            with archive.open(path) as guest:
+                assert hashlib.file_digest(guest, 'sha256').hexdigest() == bundled[name]['sha256']
+print(f'Arcade {version} ({code}) APK signature, launcher, icons, ZX03 images and guest metadata passed')

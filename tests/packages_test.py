@@ -4,6 +4,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
 import os
 from pathlib import Path
+import struct
 import subprocess
 import tempfile
 import threading
@@ -37,7 +38,7 @@ def signed_fixture(data):
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path = self.path.removeprefix('/api/v2/packages/inbe.arcade/')
-        if path.startswith('latest?'):
+        if path == 'latest?host_api=1&oldest_host_api=1&module_api=2&bucket=99&format=zx&zx=3':
             content = document.encode()
         elif path == digest + '.zx':
             downloads.append(path)
@@ -58,6 +59,7 @@ with tempfile.TemporaryDirectory(prefix='arcade-test-') as directory, HTTPServer
     record.write_text('original')
     subprocess.run([ZIRAN, 'build', 'tests/guest.tsx', '-o', guest], cwd=ROOT, check=True)
     payload = guest.read_bytes()
+    assert payload[:16] == struct.pack('<4sIII', b'ZX03', 3, len(payload), 0)
     document, public, digest = signed_fixture(payload)
     downloads = []
     thread = threading.Thread(target=server.serve_forever)

@@ -2,7 +2,6 @@
 
 ## Unreleased
 
-- Build the maintained export as ZX30 for host API 50.
 - Author the board, computer setup, study, notation and friend-game controls in TSX, retaining the native engine and saved games.
 
 ## [1.2.2] - 2026-11-07

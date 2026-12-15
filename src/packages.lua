@@ -8,12 +8,21 @@ local files = love.filesystem
 local library = { games = {}, byId = {}, sequence = catalog.versions.arcade.sequence }
 local origin = os.getenv("ARCADE_PACKAGE_ORIGIN") or catalog.node.origin
 local base = origin .. "/api/v2/packages/" .. catalog.node.app_id .. "/"
-local query = "latest?host_api=1&oldest_host_api=1&module_api=2&bucket=99&format=zx&zx=2"
+local query = "latest?host_api=1&oldest_host_api=1&module_api=2&bucket=99&format=zx&zx=3"
 local downloads = "resources/downloads/"
 local nextRefresh = 0
 
+local function word(bytes, offset)
+  local a, b, c, d = bytes:byte(offset, offset + 3)
+  return a + 256 * (b + 256 * (c + 256 * d))
+end
+
 local function verify(image, bytes)
-  if not image or type(bytes) ~= "string" or #bytes ~= image.size or bytes:sub(1, 4) ~= "ZX02" then
+  if not image or type(bytes) ~= "string" or #bytes ~= image.size or #bytes < 16 then
+    return false
+  end
+  if bytes:sub(1, 4) ~= "ZX03" or word(bytes, 5) ~= 3 or
+      word(bytes, 9) ~= #bytes or word(bytes, 13) ~= 0 then
     return false
   end
   return love.data.encode("string", "hex", love.data.hash("sha256", bytes)) == image.sha256

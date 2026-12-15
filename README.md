@@ -1,10 +1,10 @@
 # Arcade
 
-Arcade is Waozi's Ziran game launcher. The console shows the original painted
-covers for Shovey, Apfelwurm and Choano in landscape and portrait. Shovey and
-its Classic editor are bundled for offline play. Apfelwurm, its editor and
-Choano need compatible signed ZX02 exports from their publishers. Their older
-ZX30 builds cannot run in this host. Chess remains disabled in `apps.json`.
+Arcade is Waozi's Ziran game launcher. It loads only ZX03 images. The console
+shows the original painted covers for Shovey, Apfelwurm and Choano in landscape
+and portrait. Shovey and its Classic editor are bundled for offline play.
+Apfelwurm, its editor and Choano need signed ZX03 exports from their
+publishers. Chess remains disabled in `apps.json`.
 
 ## Build in the Ziran checkout
 
@@ -22,10 +22,12 @@ make native
 ./build/arcade
 ```
 
-`make setup` restores `ziran.lock`, links current checkout providers locally
-and builds both guests. `make games` refreshes them and their size and SHA-256
-records in `build/bundled.json`. Run it after updating Shovey, before running
-`../../../ziran run main.lua` directly. All packaging targets do this automatically.
+`make setup` restores `ziran.lock`, links every locked package to its source
+in this checkout and builds both ZX03 guests. Run `make link` to refresh the
+source links in an existing checkout. After updating Shovey, run `make games`
+before `../../../ziran run main.lua`. The build verifies each image header and
+records its version, size and SHA-256 digest in `build/bundled.json`. Packaging
+targets rebuild the guests automatically.
 
 | Target | Output |
 | --- | --- |
@@ -41,8 +43,8 @@ uses Python with Pillow and cryptography, ImageMagick and xdotool.
 `make test-vm` checks the same console through `ziran run`. After a
 web build, `make test-web` exercises the archive with Playwright and headless
 Chromium. Set `CHROMIUM` to override `/usr/bin/chromium`.
-`make test-android` verifies the APK signature, version, launcher, icons and
-both guest image hashes without installing it.
+`make test-android` verifies the APK signature, version, launcher, icons,
+all three ZX03 headers and both guest records without installing it.
 
 ## Controls and storage
 
@@ -64,10 +66,9 @@ or the platform's Arcade data directory. The import leaves the originals and
 newer saves intact. Shovey and its editor share the `shovey/` save namespace.
 Removing a downloaded game leaves its records in place.
 
-## Artwork and history
+## Artwork
 
 `assets/arcade/library/sources.json` records the cover sources. The launcher
 uses MingCute's `game_2` and the profile uses `user_2` under the
 [Apache 2.0 license](assets/hud/LICENSE). The Dew jewel is from the shared Apps
-artwork. The previous SDK implementation, including the disabled Chess export
-and its tools, is available in `waozi/arcade` at `ceac01b8`.
+artwork.
