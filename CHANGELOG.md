@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Refresh the README with a concise product introduction and links to technical documentation.
+
 - Build and load only ZX03 games. Verify each image header, size and SHA-256 digest before opening it.
 - Move the Arcade console to Ziran, keeping the painted covers, game IDs and private saves.
 - Bundle the Shovey player and editor. Check downloadable game images against the signed catalog.
