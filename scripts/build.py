@@ -40,8 +40,9 @@ def build_image(entry, output):
     output.with_suffix(".zx.d.ts").unlink(missing_ok=True)
     size = output.stat().st_size
     with output.open("rb") as source:
-        if source.read(16) != struct.pack("<4sIII", b"ZX03", 3, size, 0):
-            raise ValueError(f"Invalid ZX03 header in {output}")
+        magic, revision, total, features = struct.unpack("<4sIII", source.read(16))
+        if magic != b"ZX01" or revision not in (1, 2) or total != size or features != 0:
+            raise ValueError(f"Invalid ZX01 header in {output}")
 
 
 def guests():

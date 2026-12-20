@@ -4,10 +4,10 @@ Commands below run from the repository root unless stated otherwise.
 
 # Arcade
 
-Arcade is Waozi's Ziran game launcher. It loads only ZX03 images. The console
+Arcade is Waozi's Ziran game launcher. It loads only ZX01 images. The console
 shows the original painted covers for Shovey, Apfelwurm and Choano in landscape
 and portrait. Shovey and its Classic editor are bundled for offline play.
-Apfelwurm, its editor and Choano need signed ZX03 exports from their
+Apfelwurm, its editor and Choano need signed ZX01 exports from their
 publishers. Chess remains disabled in `apps.json`.
 
 ## Build in the Ziran checkout
@@ -27,7 +27,7 @@ make native
 ```
 
 `make setup` restores `ziran.lock`, links every locked package to its source
-in this checkout and builds both ZX03 guests. Run `make link` to refresh the
+in this checkout and builds both ZX01 guests. Run `make link` to refresh the
 source links in an existing checkout. After updating Shovey, run `make games`
 before `../../ziran/ziran run main.lua`. The build verifies each image header and
 records its version, size and SHA-256 digest in `build/bundled.json`. Packaging
@@ -48,7 +48,17 @@ uses Python with Pillow and cryptography, ImageMagick and xdotool.
 web build, `make test-web` exercises the archive with Playwright and headless
 Chromium. Set `CHROMIUM` to override `/usr/bin/chromium`.
 `make test-android` verifies the APK signature, version, launcher, icons,
-all three ZX03 headers and both guest records without installing it.
+all three ZX01 headers and both guest records without installing it.
+
+For an arm64 build, run `ZIRAN_ANDROID_ABIS=arm64-v8a make android`.
+The SDK uses the existing `$HOME/.android/debug.keystore` for development
+signing. Before treating it as an upgrade, compare its certificate with the
+installed package: `python3 tests/android_package_test.py --installed-record
+/path/to/xyz.waozi.arcade.json`. A different signer cannot update that install.
+To build without signing, use `ZIRAN_ANDROID_ABIS=arm64-v8a
+ZIRAN_ANDROID_SIGNING=unsigned make android`, then run
+`python3 tests/android_package_test.py --unsigned`. This verifies package
+contents only; an unsigned APK is not installable.
 
 ## Controls and storage
 

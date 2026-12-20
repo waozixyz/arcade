@@ -26,6 +26,23 @@ local function rejectImage(bytes)
 end
 
 local function exercise()
+  -- Validate the header gate independently of catalog loading and host startup.
+  local bundled = assert(love.filesystem.read("header-fixture.zx"))
+  local digest = love.data.encode("string", "hex", love.data.hash("sha256", bundled))
+  assert(library.read({ file = "header-fixture.zx", installed = { size = #bundled, sha256 = digest } }))
+  assert(love.filesystem.createDirectory("resources/downloads"))
+  rejectImage(bundled:sub(1, 15))
+  for _, magic in ipairs({ "ZX02", "ZX03" }) do
+    rejectImage(magic .. bundled:sub(5))
+  end
+  for _, revision in ipairs({ 0, 3 }) do
+    rejectImage(bundled:sub(1, 4) .. string.char(revision, 0, 0, 0) .. bundled:sub(9))
+  end
+  for _, offset in ipairs({ 1, 9, 13 }) do
+    local changed = string.char((bundled:byte(offset) + 1) % 256)
+    rejectImage(bundled:sub(1, offset - 1) .. changed .. bundled:sub(offset + 1))
+  end
+  print("Arcade ZX01 fixture accepted; obsolete formats and invalid headers rejected")
   assert(os.getenv("ARCADE_PACKAGE_ORIGIN"):match("^http://127%.0%.0%.1:"))
   local signed = assert(os.getenv("ARCADE_TEST_DOCUMENT"))
   assert(not catalog.signedLibrary(signed), "Production accepted a test signer")
@@ -61,11 +78,6 @@ local function exercise()
   end
   assert(library.connection == "offline" and game.file, "Download unavailable after restart")
   local image = assert(library.read(game))
-  rejectImage(image:sub(1, 15))
-  for _, offset in ipairs({ 4, 5, 9, 13 }) do
-    local changed = string.char((image:byte(offset) + 1) % 256)
-    rejectImage(image:sub(1, offset - 1) .. changed .. image:sub(offset + 1))
-  end
   assert(not host.open(library.games[3], image), "Guest identity mismatch accepted")
   assert(host.open(game, image), "Valid fixture not opened")
   assert(love.filesystem.read("games/" .. game.id .. "/records/campaign") == "original", "Import failed")
@@ -76,7 +88,7 @@ local function exercise()
   local record = "games/" .. game.id .. "/records/campaign"
   assert(love.filesystem.read(record) == "continued", "Removing game erased progress")
   library.close()
-  print("Arcade ZX03 headers, signed catalog, offline restart, corrupt download, retry, identity, save and removal passed")
+  print("Arcade ZX01 headers, signed catalog, offline restart, corrupt download, retry, identity, save and removal passed")
   love.event.quit()
 end
 
@@ -88,7 +100,11 @@ function love.draw()
   library.update(love.timer.getTime())
   local ok, message = coroutine.resume(scenario)
   if not ok then
-    print(message)
+    if type(message) == "table" then
+      for key, value in pairs(message) do print(key, value) end
+    else
+      print(message)
+    end
     os.exit(1)
   end
 end
