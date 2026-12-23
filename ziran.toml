@@ -23,7 +23,7 @@ arcade = "main.lua"
 "ziran/time" = "7da1cf90cdf4523f67a73b18f7b953ba50d33c86"
 "ziran/process" = "a69ed3a4c83d085adf8736afe7649d412f537601"
 "ziran/zip" = "781283f87338cfb1dfdb87eacf8371c284fa2fa0"
-"waozi/entity" = "2ab2056f4d8144fc516d14e67a1a633ba1664049"
+"waozi/entity" = "127a05349176fa03ffa27875d2f66c25187d86c0"
 "waozi/grants" = "96c055357d9a8447e1c32e91289a94c2c1ce4e84"
 
 [entries.android]
